@@ -255,12 +255,87 @@ footer a{overflow-wrap:anywhere}
 #lab :is(.paper,.note,.status){overflow-wrap:anywhere}
 #lab .memory button.used{background:color-mix(in srgb,var(--tint) 30%,white)}
 #lab .play input{height:15px;padding:0;margin-top:12px}
+
+/* Chapter navigation and interactive source walkthroughs. */
+nav .course-menu{display:flex;align-items:center;flex-wrap:wrap;gap:6px;width:100%}
+nav .course-menu button{background:transparent;color:var(--soft);border-bottom:2px solid transparent;border-radius:0;padding:5px 9px;font-size:14px}
+nav .course-menu button[aria-current=true]{border-color:var(--a);color:var(--a)}
+nav .pair{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+nav .pair button{height:100%}
+nav .pair button span{letter-spacing:.5px}
+.meterline{width:180px;gap:3px}
+#screen .deep,#screen .deep *{min-width:0;overflow-wrap:anywhere}
+.deep .changes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.deep .choices{margin:0}
+.deep .choices button{font-size:14px;padding:6px 12px}
+.deep .watch{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:8px}
+.deep .watch div{background:#eff4f6;border-radius:8px;padding:11px 13px}
+.deep .watch div:last-child{background:#dcf4ec;color:#075f51}
+.deep .watch small,.deep .watch b{display:block}
+.deep .watch b{font-size:19px;font-variant-numeric:tabular-nums;margin-top:2px}
+.deep .debug{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:15px;align-items:stretch}
+.deep .lines{padding:13px 9px;background:#15353e;border-radius:10px;display:grid;gap:3px;align-content:start}
+.deep .lines button{display:grid;grid-template-columns:39px minmax(0,1fr);gap:6px;align-items:baseline;width:100%;border:0;text-align:left;background:transparent;color:#ecf6f4;font:13px/1.55 ui-monospace,monospace;padding:8px}
+.deep .lines button:hover{background:#234c55}
+.deep .lines button span{color:#91bdbe;font-size:12px}
+.deep .lines button[aria-pressed=true]{background:#a9edd8;color:#15353e}
+.deep .lines button[aria-pressed=true] span{color:#226152}
+.deep .lines small{color:#bbd8d7;padding:1px 7px 7px}
+.deep .line-detail{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.deep .line-detail .choices{margin-top:5px}
+.deep .changes>strong{font-size:14px}
+.deep .boxset{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.deep .boxset>span{display:grid;align-content:center;flex:1 1 62px;min-height:65px;text-align:center;background:#eff4f6;border-radius:7px;padding:6px 8px}
+.deep .boxset>span.ok{background:var(--ap);color:var(--a)}
+.deep .boxset>span.hold{background:#fff0dc;color:#87490f}
+.deep .boxset>span.off{background:#fce6e1;color:#9b3726}
+.deep .boxset>span.info{background:var(--bp);color:var(--b)}
+.deep .boxset b{font:600 16px/1.7 ui-monospace,monospace}
+.deep .boxset small{font-size:12px;color:inherit}
+.deep .case-note{background:#edf6f3;padding:12px 14px;border-radius:8px;border-left:3px solid var(--a)}
+.deep .case-note.warn{background:#fff4e3;border-color:#c5862b}
+.deep .refs{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:15px;font-size:13px;padding:4px 0}
+.deep .formula{font:14px/1.8 ui-monospace,monospace;background:#15353e;color:#e6f8f3;padding:12px 15px;border-radius:8px}
+.deep .timeline{display:flex;flex-wrap:wrap;gap:5px}
+.deep .timeline button{font-size:13px;padding:6px 9px}
+.deep .timeline button[aria-pressed=false]{color:var(--b);background:var(--bp);border-color:transparent}
+.deep .timeline button[aria-pressed=false].enqueue{color:var(--a);background:var(--ap)}
+.deep .timeline button[aria-pressed=false]:hover{border-color:var(--a)}
+.deep button:disabled{opacity:.48;cursor:default}
+.deep .chunkline{height:18px;overflow:hidden;display:flex;border-radius:4px;background:#e8edf0}
+.deep .chunkline i{background:var(--a)}
+.deep .chunkline i+i{background:var(--b)}
+.deep .chunkline i+i+i{background:#e4a456}
+.deep .mini{display:grid;gap:8px;align-content:start}
+.deep .matrix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.deep .matrix>span{background:var(--bp);color:var(--b);padding:10px;text-align:center;border-radius:5px}
+.deep .matrix>span.local{background:var(--ap);color:var(--a)}
+@media(max-width:960px){nav .pair{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}}
+@media(max-width:740px){
+  .deep .debug{grid-template-columns:1fr}
+  .deep .watch{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .deep .watch>div:last-child:nth-child(odd){grid-column:1/-1}
+  .deep .watch b{font-size:17px}
+  nav .course-menu{gap:3px}
+  nav .course-menu button{font-size:13px;padding:5px}
+}
+@media(max-width:520px){
+  nav .pair{grid-template-columns:repeat(3,minmax(0,1fr))}
+  nav .pair button{padding:6px;font-size:13px}
+  .deep .lines button{font-size:12px}
+  .deep .choices button{padding:5px 9px}
+  .deep .watch div{padding:9px}
+  .deep .boxset>span{flex-basis:70px}
+  .meterline{width:112px}
+}
+
+
 </style>
 <div id="lab" hidden></div>
 <header>
 <div class="around"><div class="bar">ASCEND 910B3　/　vLLM 0.34</div><div id="progress" class="pair"></div></div>
 <div class="around"><h1>从一轮推理到性能分析</h1><button class="enter-lab" onclick="location.hash='lab'">推理实验台 →</button></div>
-<p class="sub">先看第 2 步，再沿着同一条请求看调度、计算和回写。每节末尾有一道自测，答完可以直接跳到下一节。</p>
+<p class="sub">熟悉 Connector 可以从第 08 章开始。选中代码行或事件，观察请求、计数和块的变化。</p>
 <nav id="nav" aria-label="章节"></nav>
 </header>
 <main id="screen"></main>
@@ -618,7 +693,498 @@ function rankDetails(){
     '<p>每个 rank 的 Q、K、V 宽度是 1024、512、512，拼起来正好是 2048。输出投影接收本地 1024 列，再合并两路部分和。头编号按连续分片示意。</p>'+
     tip('TP2 同时送入两条短请求，各生成 4 个 token。与第 1 节错开到达的 TP1 相比，输出 ID '+(matched?'一致。':'有差异。')+'两次请求到达方式不同，不用这两次对照评估速度。')+'<div><a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/tensor_parallel.py" target="_blank" rel="noopener">Worker 扩展</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/tp2.json" target="_blank" rel="noopener">各 rank 原始数据</a></div>');
 }
-const views=[[replay],[chunked,overlap],[attention,graph],[mtp,spec],[quantized,precision],[parallel],[profile,kernels,connector]];
+
+// Advanced labs. Source line numbers refer to the snapshots listed in the README.
+const ucmRef=(file,line,label)=>`<a href="https://github.com/qyh111/unified-cache-management/blob/31c46003a2f4bee440c5cf2977cc999579f8a013/ucm/integration/vllm/v2/${file}.py#L${line}" target="_blank" rel="noopener">${label} · L${line}</a>`;
+const gpuDir='vllm/vllm/v1/worker/gpu/';
+const gpuRunner=gpuDir+'model_runner.py';
+const ascGraph='vllm-ascend/vllm_ascend/worker/v2/aclgraph_utils.py';
+const ref=(file,line,label)=>source(file+'#L'+line,label+' · L'+line);
+const refs=(...links)=>'<div class="refs"><b>源码对照</b>'+links.join('')+'</div>';
+const choose=(title,key,options)=>`<div class="changes"><strong>${title}</strong>${buttons(key,options.map((x,i)=>Array.isArray(x)?x:[i,x]))}</div>`;
+const watch=(...items)=>`<div class="watch" style="--count:${items.length}" aria-live="polite">${items.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+const boxes=items=>`<div class="boxset">${items.map(([title,value,color])=>`<span class="${color||''}"><small>${title}</small><b>${value}</b></span>`).join('')}</div>`;
+const note=(message,warn=false)=>`<div class="case-note ${warn?'warn':''}">${message}</div>`;
+const formula=text=>`<div class="formula">${text}</div>`;
+const jump=(tab,label,sub=0)=>`<button data-next="${tab-1}" data-sub="${sub}">${label} →</button>`;
+const stageButtons=(key,labels)=>buttons(key,labels.map((text,i)=>[i,text]),'steps');
+function walk(key,steps){
+  const index=state[key];
+  const [file,line,,title,text]=steps[index];
+  const lines=steps.map((s,i)=>`<button data-key="${key}" data-value="${i}" aria-pressed="${i===index}"><span>${s[1]}</span>${esc(s[2])}</button>`).join('');
+  return `<div class="debug"><div class="lines"><small>点击行号 · 简写 · 展示该行执行后状态</small>${lines}</div>
+    <div class="line-detail" aria-live="polite"><h3>${title}</h3><p>${text}</p>
+    <div>${ref(file,line,file.split('/').at(-1))}</div>
+    <div class="pair"><button data-move="${key}" data-amount="-1" ${index===0?'disabled':''}>← 上一行</button>
+    <small>${index+1} / ${steps.length}</small><button data-move="${key}" data-amount="1" ${index===steps.length-1?'disabled':''}>下一行 →</button></div></div></div>`;
+}
+Object.assign(state,{
+  pressure:1,allocLine:0,refsHeld:0,consumer:1,fence:0,
+  clockEvent:1,clockMode:1,stale:0,returnPhase:2,
+  mapStep:4,mapMode:0,slotLine:0,slotCase:1,
+  tile:2,attHead:1,onlineStep:1,renorm:1,
+  kLimit:3,nucleus:0.75,draw:0.65,penalty:0,
+  verifyRound:4,hypothesis:0,graphBatch:3,graphLength:1,graphSet:0,
+  bits:8,groupSize:128,linearRows:1,reduce:1,dcpWidth:2,
+  hotspot:0,factor:2,ceiling:1,receipt:1,ioFailure:0,releaseStep:1,restore:1,dumpExample:0
+});
+
+function allocationLab(){
+  const mode=state.pressure;
+  const [free,pending,last,processed]=[
+    [1,false,7,7],[0,false,7,7],
+    [0,true,7,7],[0,false,8,7]
+  ][mode];
+  const steps=[[scheduler,930,'allocate_slots(A, 1)','先看需要几块',
+    '每块 4 个位置。A 已写满两块，下一次输入是位置 8，跨到第 3 块。预算还剩 1。'+(free?'分配成功，先拿到 #5，计划还未记账。':'没有空块。下一步检查谁能释放资源。')]];
+  if(!free){
+    steps.push([scheduler,942,'connector.has_pending_block_frees()','先查 Connector',
+      pending?'返回 True。这里只退出本次分配循环，不会为了 A 立刻抢占 B。':'返回 False。当前没有仅靠等待 Connector 完成就可能释放的块，继续选择候选。']);
+    if(!pending){
+      steps.push([scheduler,954,'victim = running[-1]','FCFS 选择队尾',
+        '运行队列为 [A, B]，先考虑 B。PRIORITY 路径另按 (priority, arrival_time) 的最大值选取，还可能撤回本轮已排的计划。']);
+      steps.push([scheduler,957,'_request_blocks_can_be_freed(B)','抢占现在有用吗？',
+        '本例打开 defer_block_free。B.last_sched_seq = '+last+'，processed_step_seq = '+processed+'。'+(last>processed?'写入可能还在途，无法立即回收，停止尝试。':'序号检查通过。本例假设 B 的块没有其他引用。')]);
+      if(last<=processed){
+        steps.push([scheduler,988,'_preempt_request(B)','B 回到等待队列头部',
+          '释放 B 的两块，计算进度重置为 0，清掉草稿与输出占位。已生成文本保留。恢复时重新查前缀。本轮发生抢占，跳过常规等待队列准入。']);
+        steps.push([scheduler,930,'allocate_slots(A, 1)','重试分配',
+          '回到 while 循环，用释放出来的一块承接位置 8。这里用 #3 代表先取出的空块，真实池的顺序取决于释放和缓存状态。']);
+      }
+    }
+  }
+  const success=mode<2;
+  steps.push(success?[scheduler,1017,'num_scheduled_tokens[A] = 1','这时才扣预算','当 A 的一行进入计划后，剩余 token 预算从 1 变为 0。']:
+    [scheduler,998,'if new_blocks is None: break','A 此轮未排入','退出运行队列这段循环，预算仍是 1。这里不推断整轮一定闲置，等待队列另有判断。']);
+  const i=state.allocLine;
+  const preempted=mode===1 && i>=4;
+  const allocated=mode===0 || (preempted && i>=5);
+  const booked=success && i===steps.length-1;
+  return intro('A 只多算一个 token，为什么可能排不上？','运行队列 [A, B]，FCFS，单组 KV，关闭额外的均衡调度。A 已有 8 个有效位置，B 占两块。切换现场，按行追踪实际会走到的分支。','源码推演 · 4 token / 块')+
+    panel(choose('分配现场','pressure',['有空块','无空块','Dump 将释放','队尾仍在写'])+
+      boxes([['#1','A','ok'],['#2','A','ok'],['#3',preempted?(allocated?'A':'空'):'B',preempted?(allocated?'ok':''):'info'],
+        ['#4',preempted?'空':'B',preempted?'':'info'],...(free?[['#5',allocated?'A':'空',allocated?'ok':'']]:pending?[['#5','Dump','hold']]:[])])+
+      walk('allocLine',steps)+
+      watch(['剩余预算',booked?0:1],['空闲物理块',free+(preempted?2:0)-Number(allocated)],['B 的状态',preempted?'PREEMPTED':'RUNNING'],['A 本轮计划',booked?'1 行':'尚未排入']))+
+    panel('<h3>别把「能释放」和「已释放」混在一起</h3>'+
+      note('上面的示意把 B 的块视为独占。假如 B 已经释放请求引用，但另一个任务还持有这块，物理块依然不能分给 A。')+
+      refs(ref('vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py',169,'Ascend 调度入口'),ref(scheduler,1853,'进度重置'),ref(scheduler,1066,'等待队列准入'),ref(scheduler,3217,'回收条件'))+
+      '<div>'+jump(8,'检查释放条件',1)+'</div>');
+}
+
+function fenceLab(){
+  const processed=[7,8,9][state.fence];
+  const last=8, sched=9;
+  const guarded=Boolean(state.consumer);
+  const refsLeft=state.refsHeld;
+  // One request releases at processed=7. The queued fence is sched_step_seq.
+  const deferred=guarded && processed<sched;
+  const refCount=Number(deferred)+refsLeft;
+  const pending=refsLeft>0 && refCount<=refsLeft;
+  return intro('请求已经结束，为什么物理块还不能复用？','跟一块独占页 #17。释放发起时，最后一次用它的是第 8 轮，已经排到第 9 轮，只收回了第 7 轮。额外引用来自独立的 Dump 作业。','源码推演 · 两层约束')+
+    panel(choose('引擎侧','consumer',['不延迟释放','多批在途 + KV consumer'])+
+      choose('额外 Dump 引用','refsHeld',['无','1 份','2 份'])+
+      stageButtons('fence',['收回 7 · 请求结束','收回 8 · 最后使用者返回','收回 9 · 释放边界到达'])+
+      boxes([['最后调度','8','info'],['释放时排到','9','info'],['已收回',processed,'ok'],['引擎保留',Number(deferred),deferred?'hold':''],['Dump 引用',refsLeft,refsLeft?'hold':'']])+
+      watch(['当前引用计数',refCount],['仅余 Dump 引用',pending?'是':'否'],['#17 可回池',refCount?'否':'是'])+
+      note(guarded?'第 7 轮发起释放时，8 > 7，先从请求摘下块，排入 deferred_frees。队列里记录的是当时的 sched_step_seq = 9，所以第 8 轮回写后仍要等。':'这里关闭了引擎的延迟释放路径。能否走这条路径取决于实际配置，不能据此绕过设备写入与外部加载的顺序要求。',deferred))+
+    panel('<h3>从 Connector 追到引用计数</h3>'+
+      formula('has_pending_block_frees = 存在被固定的块，且 ref_cnt ≤ 该块的固定次数')+
+      '<p>按这里的 UCM v2 实现，只有当某个块剩余的引用都来自待完成作业时，等待这些作业才可能带来空块。若仍有请求引用，单纯完成 Dump 无法让它回池。上面仅考察 #17，真实检查遍历全部待完成作业。</p>'+
+      refs(ref(scheduler,191,'启用条件'),ref(scheduler,3224,'释放入队'),ref(scheduler,3246,'延迟队列'),ref(scheduler,2321,'回写排空'))+
+      '<div>'+jump(18,'继续看多 rank 的完成条件')+'</div>');
+}
+
+function asyncClock(){
+  const d=state.clockMode?data.async:data.sync;
+  const id=Object.keys(d.steps[0].plan)[0];
+  const events=d.events;
+  const k=state.clockEvent, event=events[k];
+  const current=event.state[id], prev=events[k-1]?.state[id]||[0,0,0];
+  const labels=['已计入进度','在途输入','待回填输出'];
+  const delta=(value,i)=>value===prev[i]?'不变':(value>prev[i]?'+':'')+(value-prev[i]);
+  const eventsBar=events.map((e,i)=>`<button class="${e.event==='schedule'?'enqueue':''}" data-key="clockEvent" data-value="${i}" aria-pressed="${k===i}">${e.event==='schedule'?'排':'收'}${e.step}</button>`).join('');
+  const step=d.steps[event.step-1];
+  const n=step.plan[id]||0;
+  const pending=events.slice(0,k+1).filter(e=>e.event==='schedule' && d.steps[e.step-1].plan[id] &&
+    !events.slice(0,k+1).some(x=>x.event==='update' && x.step===e.step));
+  const inputs=pending.map(e=>d.steps[e.step-1].plan[id]);
+  const description=!current?'A 已离开本次快照。缺失不能解读为三项都等于零。':
+    !n?'这次事件没有为 A 分配输入，仍可能有旧轮次等待回写。':
+    event.event==='schedule'?'先把 '+n+' 个输入同时计入进度和在途量。'+(state.clockMode?'A 本轮会采样，因此还要增加一个占位。':'同步模式不添加异步占位。'):
+    '回写第 '+event.step+' 轮只扣这一轮的 '+n+' 个在途输入。进度已经在排入时增加，回写不再加一次。';
+  return intro('把每次 schedule 和 update 分开看','点下面任意一个事件。左边是时间顺序，间距不代表耗时。追踪同一条请求 A，两个模式来自各自独立的记录。','A2 实测 · 事件快照')+
+    panel(choose('运行模式','clockMode',['同步','异步'])+
+      '<div class="timeline">'+eventsBar+'</div>'+
+      watch(...labels.map((label,i)=>[label,current?current[i]:'—']))+
+      table(['A 的计数','上次','本次','变化'],labels.map((label,i)=>[label,events[k-1]?.state[id]?.[i]??'—',current?.[i]??'—',current?delta(current[i],i):'—']))+
+      formula('仍未回写的 A 输入　'+(inputs.length?inputs.join(' + '):'0')+' = '+inputs.reduce((a,b)=>a+b,0))+
+      note(description))+
+    panel('<h3>为什么不能把 6 − 2 当作已写好的 KV 长度？</h3>'+
+      '<p>异步排完第 2 轮时，A 的进度是 6，两个待回填输出只代表两个输出位置。此时 5 行预填和 1 行解码都还未在 Scheduler 收回。仅凭占位数看不到这 6 行的设备写入状态。</p>'+
+      refs(ref(scheduler,1912,'排入记账'),ref('vllm/vllm/v1/core/sched/async_scheduler.py',28,'输出占位'),ref(scheduler,2364,'在途量扣减'),ref(scheduler,2901,'占位结算')));
+}
+
+function staleLab(){
+  const kind=state.stale;
+  const phase=state.returnPhase;
+  const preempted=kind===1 || kind===2;
+  const dropped=kind===2;
+  const aborted=kind===3;
+  const held=phase===0?12:preempted?0:phase===2 && !aborted?10:12;
+  const inFlight=phase===2?0:4;
+  const stale=preempted && phase===1?4:0;
+  const placeholders=phase===0?4:preempted||phase===2?0:4;
+  const output=phase<2?'尚未返回':dropped||aborted?'忽略':'交付 2 个';
+  const outcomes=[
+    '正常返回。4 个在途输入清零，拒绝 2 个草稿使进度从 12 回退到 10。占位先减 2 个拒绝，再减 2 个实际输出。',
+    '旧轮次仍可交付两个输出。先扣在途与 stale 份额，拒绝数不能再回退已经重置的进度。这里假设尚未重新调度，且没有停止条件。',
+    '旧轮次先排空计数，然后在 drop_stale_output 分支直接跳过。引擎需要重新采出这些位置的输出。',
+    '请求仍在字典中但已结束。先扣在途，再跳过采样结果。若对象已经移除，连对象上的计数也不会再更新。释放块还要独立检查。'
+  ];
+  return intro('抢占前送出的草稿，返回时还能扣进度吗？','构造一次异步验证。已有 8 个位置，排入 1 个当前 token 和 3 个草稿，接受 1 个草稿。假设只有这一轮在途，返回前不重排。','源码推演 · 故障注入')+
+    panel(choose('插入事件','stale',['正常','抢占 · 交付旧输出','抢占 · 丢弃旧输出','取消 · 对象仍保留'])+
+      stageButtons('returnPhase',['排入验证','插入事件','收到旧结果'])+
+      boxes([['进度',aborted&&phase?'—':held,'info'],['在途',inFlight,'info'],['旧份额',stale,stale?'hold':''],['占位',aborted&&phase?'—':placeholders,'info'],['输出',output,dropped||aborted?'hold':'ok']])+
+      note(phase===0?'Scheduler 先预记 8 + 4 = 12，Worker 尚未返回。':phase===1?
+        (preempted?'抢占把进度和占位清零，但 4 个输入仍在途。把它们记为旧份额，等旧结果返回再扣。':aborted?'请求已标记结束。此处不再用它的进度和占位推导有效 KV。':'没有发生中断，等待本轮验证。'):outcomes[kind],kind>0))+
+    panel('<h3>同一个 stale 标志，为什么有两种交付语义？</h3>'+
+      '<p>抢占路径会读取 requires_kv_delivery。当前核对的 UCM v2 返回 False。假设此前没有遗留的丢弃标记，走交付旧输出分支。这里把丢弃模式也列入对照，不能把所有抢占都当作取消。</p>'+
+      formula('先扣在途 → 判断 stale → 检查请求终态 → 检查丢弃标志 → 处理拒绝与输出')+
+      refs(ucmRef('ucm_connector',80,'UCM 交付开关'),ref(scheduler,991,'交付策略'),ref(scheduler,1886,'旧份额'),ref(scheduler,2364,'排空'),ref(scheduler,2405,'防止二次回退')));
+}
+
+
+function residentLab(){
+  const d=state.mapMode?data.async:data.sync;
+  const index=state.mapStep;
+  const s=d.steps[index];
+  const rid=d.steps[1].reqs[1];
+  const b=s.reqs.indexOf(rid);
+  const before=index?d.steps[index-1]:null;
+  const old=before?.reqs.indexOf(rid)??-1;
+  const freed=d.steps.find(t=>t.finished.includes(d.steps[0].reqs[0]));
+  const row=(t,i)=>[nameOf(d,t.reqs[i]),i,t.mapping[i],t.blocks[i],t.slots[t.starts[i]]];
+  const rows=s.reqs.map((id,i)=>row(s,i));
+  return intro('B 从第 1 行移到第 0 行，为什么没有搬 KV？','切换第 4、5 轮。这里的行指批内请求序号，和扁平输入行、常驻状态槽、物理块号是四个不同的索引。','A2 实测 · MRV2')+
+    panel(choose('调度','mapMode',['同步','异步'])+
+      stageButtons('mapStep',real(d).map(t=>'第 '+t.step+' 轮'))+
+      table(['请求','批内序号','状态槽','物理块','首个槽位'],rows,b)+
+      (b<0?note('B 尚未加入。A 使用状态槽 3，物理块 1。'):
+        boxes([['B 的批内序号',old<0?'新 → '+b:old+' → '+b,'info'],['idx_mapping['+b+']',s.mapping[b],'ok'],
+          ['起始输入行',s.starts[b],'info'],['物理槽位',s.slots[s.starts[b]],'ok']])+
+        formula('B　block '+s.blocks[b]+' × '+d.block_size+' + position '+s.positions[s.starts[b]]+' = '+s.slots[s.starts[b]])+
+        note('请求 B 从加入起就一直使用状态槽 2。这里的物理块号也恰好等于 2。对照 A 的状态槽 3 和块号 1，就能看出两者不能互换。'))) +
+    panel('<h3>A 不在本轮输入中，就说明它的状态槽已经释放了吗？</h3>'+
+      '<p>这组'+(state.mapMode?'异步':'同步')+'记录直到第 '+freed.step+' 次调度才把 A 放入 finished_req_ids。'+(state.mapMode?'第 5 轮看不到 A，但第 6 轮的空调度才带来完成通知。':'第 5 轮既带来 A 的完成通知，又继续计算 B。')+'采集器记录了通知和索引，没有直接记录释放动作。</p>'+
+      refs(ref(gpuRunner,1255,'finish_requests'),ref(gpuRunner,1395,'请求排序'),ref(runner,1002,'Ascend 索引搬运'),ref(gpuRunner,1665,'块表与槽位')));
+}
+
+function slotLifecycle(){
+  const reuse=Boolean(state.slotCase);
+  const steps=[
+    [runner,806,'handle_preemptions(metadata)','Ascend 先处理抢占通知','此处假设已初始化 KV transfer group。Ascend 在进入父类前通知 Connector。具体实现是否需要等待、怎样保护源块，仍取决于 Connector。'],
+    [gpuRunner,1841,'finish_requests(output)','处理完成和被抢占的请求','合并两类 ID，按排序移除以保持各 TP rank 的空闲槽顺序一致。先让 model_state 处理，再移除 req_states 中的索引。'],
+    [gpuDir+'states.py',133,'free_indices.append(3)','A 的状态槽回到空闲栈','移除 A 的双向索引后，3 放回栈顶。这里释放的是请求状态索引，KV 池是否可复用要看另一套引用。'],
+    [gpuDir+'states.py',100,reuse?'C.index = free_indices.pop()':'no new request','按需安装新请求',reuse?'C 立即取走栈顶 3。它继承槽号，不能沿用 A 的长度、token 和块表。':'本轮没有新请求，槽 3 留在空闲栈中。B 仍然使用 2。'],
+    [gpuRunner,1340,'update_requests(output)','更新缓存请求','缓存请求 B 通过 req_id_to_index 找到槽 2。新增块用 append；新安装请求则要覆盖旧映射。'],
+    [gpuRunner,1849,'block_tables.apply_staged_writes()','提交后才能按新映射读取','随后才会按本轮顺序收集状态，生成 idx_mapping。即使本轮没有输入，完成清理和提交也发生在 no_forward 分支以前。']
+  ];
+  const i=state.slotLine;
+  const current=i<2?'A':reuse && i>=3?'C':'空';
+  return intro('A 刚结束，C 能拿到它的状态槽吗？','给请求状态池 4 个槽。初始 A → 3，B → 2。模拟 A 结束后 C 到达，观察空闲栈。本例假设 C 的 KV 在另一物理块。','源码推演 · 槽位复用')+
+    panel(choose('新到请求','slotCase',['只有 B','B + C'])+
+      boxes(['空','空','B',current].map((v,j)=>['状态槽 '+j,v,v==='空'?'':v==='B'?'info':'ok']))+
+      walk('slotLine',steps)+watch(['空闲栈 · 右侧为栈顶',current==='空'?'[0, 1, 3]':'[0, 1]'],['B 的状态槽',2],['槽 3 的归属',current]))+
+    panel('<h3>一个容易复现的错位问题</h3><p>如果用状态槽 3 作为跨轮 IO 的唯一标识，A 的迟到回执可能被算给 C。核对回执时应追踪 job、请求和实际持有的物理块。状态槽只说明当前是谁在用这行状态。</p>'+
+      refs(ref(gpuDir+'states.py',121,'分批提交'),ref(gpuRunner,1284,'安装请求'),ref(gpuRunner,1849,'提交块表'),ref(runner,830,'进入父类')));
+}
+
+function onlineAttention(){
+  const weights=data.attention.weights[state.attHead][4];
+  const scores=weights.map(x=>Math.log(x));
+  const values=[2,-1,3,0,5];
+  const chunks=[];
+  let peak=-Infinity, mass=0, sum=0;
+  for(let start=0;start<5;start+=state.tile){
+    const part=scores.slice(start,start+state.tile);
+    const next=Math.max(peak,...part);
+    const correction=Math.exp(peak-next);
+    const scale=state.renorm?correction:1;
+    const w=part.map(v=>Math.exp(v-next));
+    const add=w.reduce((v,x)=>v+x,0);
+    const weighted=w.reduce((v,x,j)=>v+x*values[start+j],0);
+    const old=mass;
+    mass=mass*scale+add;
+    sum=sum*scale+weighted;
+    peak=next;
+    chunks.push({start,end:start+part.length,old,peak,mass,sum,scale,add,correction});
+  }
+  const i=state.onlineStep;
+  const c=chunks[i];
+  const full=weights.slice(0,c.end);
+  const target=full.reduce((v,w,j)=>v+w*values[j],0)/full.reduce((a,b)=>a+b);
+  const output=c.sum/c.mass;
+  const fixed=x=>x.toFixed(5);
+  return intro('分块算 Attention，为什么历史结果也要乘一个系数？','取第 5 个 query 的实测重算权重，用 log(p) 还原相差同一常数的分数。V 改用标量 [2, −1, 3, 0, 5]，便于手算。','A2 权重 · 数学推演')+
+    panel(choose('Q 头','attHead',[[0,'0'],[1,'1'],[3,'3'],[7,'7']])+choose('每块位置数','tile',[[1,'1'],[2,'2'],[3,'3']])+
+      choose('旧累积量','renorm',['故意不缩放','按新最大值缩放'])+
+      stageButtons('onlineStep',chunks.map(x=>'处理 ['+x.start+', '+x.end+')'))+
+      boxes(scores.map((x,j)=>['位置 '+j,fixed(x),j<c.start?'info':j<c.end?'ok':'']))+
+      formula('m = max(旧 m, 块内最大值) = '+fixed(c.peak)+'<br>α = exp(旧 m − m) = '+fixed(c.correction)+
+        '<br>ℓ = '+fixed(c.old)+' × '+fixed(c.scale)+' + '+fixed(c.add)+' = '+fixed(c.mass)+
+        '<br>O = (旧分子 × 缩放系数 + Σ exp(s − m)·V) / ℓ')+
+      watch(['分块输出',fixed(output)],['同一前缀直接算',fixed(target)],['绝对误差',fixed(Math.abs(output-target))])+
+      note('两块的分母和分子要使用同一个指数基准。最大值没变时 α = 1，漏掉缩放也可能碰巧正确。试试头 1、每块 2 个位置，比较最后一块。'+(i===0?'第一块没有历史质量。':''),Math.abs(output-target)>1e-6))+
+    panel('<h3>为什么适合做上下文并行？</h3><p>每个分片保留最大值、归一化分母和带权分子。合并时先对齐最大值再求和。仅平均两个局部归一化输出会丢失各片的权重。这里验证数学等价性，没有采集 FlashAttention 内部 tile。</p><div>'+jump(3,'看原始 attention 权重')+'</div>');
+}
+
+function samplerKernel(){
+  const step=real(data.sync)[1];
+  const ids=step.top[0];
+  const logits=step.scores[0].map((x,i)=>x-(i===0?state.penalty:0));
+  const sorted=logits.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
+  const left=sorted.slice(0,state.kLimit);
+  const denom=left.reduce((s,x)=>s+Math.exp(x.v-left[0].v),0);
+  let cumulative=0, mass=0;
+  for(const item of sorted){
+    item.p=left.includes(item)?Math.exp(item.v-left[0].v)/denom:0;
+    item.keep=item.p>0 && cumulative<state.nucleus;
+    cumulative+=item.p;
+    if(item.keep) mass+=item.p;
+  }
+  let running=0;
+  for(const item of sorted){
+    item.start=running;
+    if(item.keep) running+=item.p/mass;
+    item.end=running;
+  }
+  const picked=sorted.find(x=>x.keep && state.draw<x.end);
+  return intro('同一组 logits，为什么改一个约束就换了 token？','取同步第 2 轮 A 的前三名，构造只有三个词的教学词表。固定温度 1，先扣分再筛选，用固定分位数演示抽样。','A2 分数 · 采样推演')+
+    panel(choose('给原第一名扣分','penalty',[[0,'不扣'],[0.5,'−0.5'],[2,'−2']])+
+      choose('top-k','kLimit',[[1,'1'],[2,'2'],[3,'3']])+choose('top-p','nucleus',[[0.5,'0.5'],[0.75,'0.75'],[1,'1']])+
+      table(['候选 ID','调整后','top-k 后','最终区间'],sorted.map(x=>[ids[x.i],x.v.toFixed(3),(x.p*100).toFixed(1)+'%',x.keep?'['+x.start.toFixed(3)+', '+x.end.toFixed(3)+')':'淘汰']),sorted.indexOf(picked))+
+      '<div class="chunkline">'+sorted.filter(x=>x.keep).map(x=>'<i style="width:'+100*(x.end-x.start)+'%"></i>').join('')+'</div>'+
+      choose('落点 u','draw',[[0.1,'0.10'],[0.45,'0.45'],[0.65,'0.65'],[0.95,'0.95']])+
+      watch(['教学抽样 #ID',ids[picked.i]],['对应文本',word(data.sync,ids[picked.i])],['原始贪心 #ID',step.sampled[0]])+
+      note('top-p 要保留越过阈值的那个词，再对保留集合重新归一化。固定 u 便于复算。真实 MRV2 有融合和 Gumbel 等路径，采集的三项无法还原完整词表分布。')+
+      refs(ref(gpuDir+'sample/sampler.py',259,'温度处理'),ref(gpuDir+'sample/sampler.py',325,'随机采样分支')));
+}
+
+
+function verificationLab(){
+  const run=data.mtp_story;
+  const i=state.verifyRound, s=run.steps[i], next=run.steps[i+1];
+  const id=Object.keys(s.plan)[0];
+  const predicted=s.held[id]-(state.hypothesis?s.emitted[id].length:s.rejected);
+  const actual=s.after[id];
+  const ok=actual===predicted;
+  return intro('如果把输出数当成回退量，哪个样本最早暴露错误？','沿着相邻两轮验证。先读 Worker 真正收到的两个 ID，再对照 Scheduler 回写和下一轮起点。这里选取没有触发输出上限的验证轮。','A2 实测 · 单草稿 MTP')+
+    panel(choose('验证轮','verifyRound',[1,3,4,5,7,11,16].map(j=>[j,'第 '+(j+1)+' 轮']))+
+      boxes([['本轮输入',s.worker_ids[0],'info'],['草稿',s.worker_ids[1],s.rejected?'off':'ok'],['实际输出',s.emitted[id].join(' / '),'ok'],['下一轮首个输入',next.worker_ids[0],'info']])+
+      formula('已预记 '+s.before[id]+' + '+s.plan[id]+' = '+s.held[id]+'<br>接受数 = 输出数 − 1 = '+(s.emitted[id].length-1)+'　拒绝数 = '+s.rejected)+
+      choose('回退公式','hypothesis',['减拒绝数','故意减输出数'])+
+      watch(['公式预测',predicted],['实测 after',actual],['下轮 before',next.before[id]])+
+      note(!ok?'对不上。接受一个草稿时会交付两个 token，却没有任何草稿需要回退。':state.hypothesis?'这一轮只是碰巧相等。拒绝数和输出数都为 1，换到第 2 轮再试。':'进度与下一轮吻合。最后一个输出 ID 要等下一轮才作为输入参与前向。',!ok||state.hypothesis))+
+    panel('<h3>提议器和验证器分别负责什么？</h3><p>MTP 和 EAGLE 在这份 MRV2 源码中共享依赖目标模型的自回归提议器基类，各自加载草稿模型。验证器在目标分数上应用采样参数，再做验证。本实验温度为 0，只检查贪心路径。多草稿、随机接受和混合状态回滚需要另外验证。</p>'+
+      refs(ref(gpuDir+'spec_decode/mtp/speculator.py',12,'MTP'),ref(gpuDir+'spec_decode/eagle/speculator.py',12,'EAGLE'),ref(gpuDir+'spec_decode/rejection_sampler.py',260,'验证入口'),ref(scheduler,2400,'拒绝修正')));
+}
+
+function graphDispatch(){
+  const batch=state.graphBatch, length=state.graphLength;
+  const available=state.graphSet===0?[1,2,4,8]:[2,4];
+  const rows=batch*length;
+  const bucket=available.find(n=>n>=batch);
+  const capture=bucket?bucket*length:rows;
+  const measured=real(data.graph);
+  return intro('都是 4 行，能否复用同一张图？','这里只准备纯解码 FULL 图，按每请求 1 或 2 行分别捕获，关闭 LoRA、混合图和多 DP。固定档位只为演示匹配条件。','图分派推演 + A2 对照')+
+    panel(choose('请求数','graphBatch',[1,2,3,4,5].map(n=>[n,n+' 条']))+
+      choose('每请求行数','graphLength',[[1,'普通解码 · 1'],[2,'验证输入 · 2']])+
+      choose('已捕获请求档','graphSet',['1 / 2 / 4 / 8','2 / 4'])+
+      boxes(Array.from({length:capture},(_,j)=>['行 '+j,j<rows?'请求 '+Math.floor(j/length):'补齐',j>=rows?'hold':Math.floor(j/length)%2?'info':'ok']))+
+      watch(['真实行数',rows],['图描述符',bucket?bucket+' × '+length:'NONE'],['补齐行',capture-rows])+
+      note(bucket?'先匹配每请求的 query 长度，再找能覆盖批次的最小兼容档。试试 4 × 1 和 2 × 2，输入行数相同，描述符却不同。':'在给定档位里没有匹配的 FULL 图。真实分派还会尝试其他兼容描述符，本例没有配置它们，回到 Eager。',!bucket))+
+    panel('<h3>实际记录里，哪些轮次发生了补齐？</h3>'+
+      table(['轮次','真实行','执行行','模式'],measured.map(s=>[s.step,s.ids.length,s.padded,s.mode]))+
+      '<p>本次实测所有执行行都等于真实行。FULL 表示该轮选择了整图路径，不能由此推断一定补齐。Ascend 在回放入口取本轮 attention metadata，再按后端选择更新方式。捕获时固定的缓冲区可复用，内容仍需随请求改变。</p>'+
+      refs(ref(gpuDir+'cudagraph_utils.py',558,'图分派'),ref(ascGraph,54,'捕获尺寸'),ref(ascGraph,126,'ACLGraph 回放')));
+}
+
+function quantStorage(){
+  const q=data.quant;
+  const [outSize,inSize]=q.weight;
+  const bits=state.bits;
+  const count=outSize*inSize;
+  const groups=bits===16?0:outSize*Math.ceil(inSize/state.groupSize);
+  const payload=count*bits/8;
+  const metadata=groups*2;
+  const packed=payload+metadata;
+  const size=n=>(n/1048576).toFixed(4)+' MiB';
+  return intro('W4 权重一定恰好是 BF16 的四分之一吗？','取首层 QKV 投影的真实形状。假设权重连续打包，沿输入维分组，每组存一个 FP16 scale，不含零点、对齐或工作区。','存储推演 + 首层测量')+
+    panel(choose('权重','bits',[[16,'BF16'],[8,'INT8'],[4,'INT4']])+
+      (bits===16?'<small>原始 BF16 不计量化 scale。</small>':choose('每组权重数','groupSize',[[32,'32'],[128,'128'],[1024,'1024 · 逐行']]))+
+      formula(outSize+' × '+inSize+' × '+bits+' / 8 = '+payload+' B<br>scale　'+groups+' × 2 = '+metadata+' B')+
+      '<div class="chunkline"><i style="width:'+100*payload/(2*count)+'%"></i><i style="width:'+100*metadata/(2*count)+'%"></i></div>'+
+      '<small>绿色为权重，蓝色为 scale，整条宽度是原始 BF16 的 8 MiB。</small>'+
+      watch(['权重及 scale',size(packed)],['等效位宽',(packed*8/count).toFixed(3)+' bit'],['相对 BF16',(2*count/packed).toFixed(2)+' 倍压缩']))+
+    panel('<h3>对照同一层的输出误差</h3>'+
+      table(['方法','计算位置','相对 L2'],[['W8A8','NPU 算子',pct(q.w8.relative_l2)],['W4A8','CPU 重构',pct(q.w4.relative_l2)],['K 单独 INT8','CPU 重构',pct(q.k8.relative_l2)]])+
+      note('上面的分组调节只改变容量估算。下表是固定采集结果，前两行以原投影为基准，第三行以 K 本身为基准。不能根据 W4 直接缩小 Connector 的 KV 页跨度。')+
+      '<div>'+jump(5,'对照首层误差和量化公式')+'</div>');
+}
+
+function tensorComm(){
+  const rows=state.linearRows;
+  const ranks=data.tp2.ranks;
+  const width=ranks[0].output[0];
+  const payload=rows*width*2;
+  const result=state.reduce?'[7, 10]':'仍为局部值';
+  return intro('TP2 各算一半，哪些结果要拼，哪些结果要加？','沿 QKV 列并行和输出投影行并行走一次。形状取自 TP2 首层采集，局部和与通信字节数用教学模型计算。','TP2 实测形状 · 通信推演')+
+    panel(choose('输入行数','linearRows',[[1,'1 行'],[15,'15 行'],[128,'128 行']])+
+      table(['Rank','Q / KV 头','QKV 输出','O 局部输出'],ranks.map(r=>[r.rank,r.heads+' / '+r.kv_heads,fmt([rows,r.qkv[0]]),fmt([rows,r.output[0]])]))+
+      '<p>QKV 各持有本地的头。输出投影沿输入切分，两个 rank 对相同的输出坐标各贡献一部分。</p>'+
+      choose('输出投影','reduce',['停在本地结果','AllReduce 求和'])+
+      boxes([['Rank 0','[2, 3]','info'],['Rank 1','[5, 7]','info'],['两个 rank 上的结果',result,state.reduce?'ok':'hold']])+
+      formula('示例 BF16 局部张量　'+rows+' × '+width+' × 2 = '+payload+' B')+
+      note('假设标准两卡环形 AllReduce，分散归约和全收集各发送半个张量。每卡合计发送 '+(state.reduce?payload:0)+' B，接收同量。实际 HCCL 策略、融合与重叠未测。',!state.reduce)+
+      refs(ref('vllm/vllm/model_executor/layers/linear.py',1851,'行并行归约')))+
+    panel('<h3>Context Parallel 改变的是哪个位置？</h3>'+
+      choose('两路交错粒度','dcpWidth',[[1,'1 token'],[2,'2 token'],[4,'4 token']])+
+      '<div class="matrix">'+Array.from({length:16},(_,p)=>{
+        const stride=state.dcpWidth;
+        const rank=Math.floor(p/stride)%2;
+        const local=Math.floor(p/(2*stride))*stride+p%stride;
+        return `<span class="${rank?'':'local'}">p${p}<br>R${rank} · ${local}</span>`;
+      }).join('')+'</div>'+
+      '<p>假设该组启用 CP 分片，本地块长 8，两路共享 16 个逻辑位置。格子给出所属 rank 和本地偏移。另一 rank 对这个位置写 PAD_ID。此处按 GPU MRV2 内核推导，没有在 A2 上运行 DCP。</p>'+
+      refs(ref(gpuDir+'block_table.py',390,'交错与本地位置')));
+}
+
+function speedLab(){
+  const d=data.profile, k=d.kernels[state.hotspot];
+  const share=k.us/d.total_kernel_us;
+  const before=d.total_kernel_us/1000;
+  const saved=k.us*(1-1/state.factor)/1000;
+  const size=state.ceiling;
+  const ops=2*size*4096*1024;
+  const bytes=2*(4096*1024+size*(4096+1024));
+  const intensity=ops/bytes;
+  const roof=Math.min(200,intensity);
+  return intro('把最耗时的一类算子加速两倍，整体能快多少？','先算所有 kernel 累计时长能省多少，再用简化 Roofline 判断下一步该测带宽还是算力。','实测计数 · 假设推演')+
+    panel(choose('算子','hotspot',['MatMul','Attention','RmsNorm'])+
+      choose('单类提速','factor',[[1,'原速'],[2,'2 倍'],[4,'4 倍'],[10,'10 倍']])+
+      '<p><code>'+esc(k.name)+'</code>　'+k.calls+' 次</p>'+
+      '<div class="chunkline"><i style="width:'+share*100/state.factor+'%"></i><i style="width:'+(1-share)*100+'%"></i></div>'+
+      '<small>绿色为优化后的目标算子，蓝色为其他事件，灰色为节省的累计时长。</small>'+
+      watch(['原累计时长',before.toFixed(3)+' ms'],['累计减少',saved.toFixed(3)+' ms'],['累计时长比',(before/(before-saved)).toFixed(2)+'×'])+
+      note('这只是按事件逐项相加的反事实计算。若优化的算子原本被另一条流覆盖，端到端甚至可以毫无变化。先对齐同一条 trace 的关键路径，再测 TTFT 和 TPOT。'))+
+    panel('<h3>同一组 QKV 权重，为什么预填和解码的瓶颈会变？</h3>'+
+      choose('矩阵行数 M','ceiling',[[1,'1'],[16,'16'],[128,'128'],[512,'512']])+
+      formula('Y[M,4096] = X[M,1024] × Wᵀ<br>FLOP = '+ops+'　最少读写 = '+bytes+' B')+
+      watch(['算术强度',intensity.toFixed(2)+' FLOP/B'],['理想上界',roof.toFixed(2)+' TFLOP/s'],['模型限制',intensity<200?'带宽':'算力'])+
+      '<p>假设 BF16、权重和输入只读一次、输出只写一次，乘加算两次操作。用假设的 1 TB/s 和 200 TFLOP/s 画出上界，交点为 200 FLOP/B。这两个数字不代表 A2 规格。缓存、反复读取和小矩阵利用率都会改变实测值。</p>');
+}
+
+function connectorFinal(){
+  const arrived=state.receipt;
+  const failed=state.ioFailure && arrived>=1;
+  const complete=arrived===2;
+  const engineRef=state.releaseStep<2?1:0;
+  const pin=complete?0:1;
+  const count=engineRef+pin;
+  const pending=pin>0 && count<=pin;
+  const last=state.releaseStep;
+  const answer=count===0?'可回池':engineRef&&pin?'两方都持有':pin?'等 Dump':'等引擎';
+  return intro('请求取消、Dump 只回来一张卡，#17 能给下一条请求吗？','独立控制引擎和 Store 两条时间线。一个 TP2 副本，单个已提交 Dump 作业固定源块一次，两个 rank 都要给出终态。无共享前缀引用，假设完成回调本身不抛异常。','UCM v2 · 联合推演')+
+    panel('<h3>① 引擎何时交回请求引用？</h3>'+
+      stageButtons('releaseStep',['请求运行中','取消 · 仍有在途写','回写越过释放边界'])+
+      '<h3>② 哪些 rank 已到 IO 终态？</h3>'+
+      stageButtons('receipt',['尚无回执','只收到 R0','R0 和 R1 到齐'])+
+      choose('R0 的结果','ioFailure',['成功','注入失败'])+
+      boxes([['请求引用',engineRef,engineRef?'hold':''],['Dump 固定',pin,pin?'hold':''],['R0',!arrived?'等待':failed?'失败':'成功',!arrived?'':failed?'off':'ok'],['R1',complete?'成功':'等待',complete?'ok':'']])+
+      watch(['ref_cnt',count],['finish_dump',complete?(failed?'False':'True'):'未调用'],['#17',answer])+
+      note((last===1?'取消只结束请求的业务状态，这里引擎的延迟引用尚未归还。':'')+
+        (complete?'回执齐后按所有 rank 的累计结果完成该作业，随后解除固定。'+(failed?'失败意味着不能把这次写入当作成功命中。':''):
+        failed?'R0 已失败，但 R1 仍可能读取源块。必须等它达到终态。':'单个 rank 完成不能替代整个 Prepare 窗口完成。'),Boolean(failed))+
+      formula('completed_ranks = '+['{}','{R0}','{R0, R1}'][arrived]+'<br>has_pending_block_frees = '+String(pending)+'　（仅 #17）'))+
+    panel('<h3>回到实际故障，优先核对这三处</h3>'+
+      table(['位置','应保留的证据'],[
+        ['Scheduler','request_id、num_preemptions、last_sched_seq、processed_step_seq'],
+        ['Connector','job_id、准备窗口、块 ID、引用计数和各 rank 的 IO 终态'],
+        ['MRV2','请求 ID → 常驻状态槽 → KV 组和块表 → 实际写入槽位']])+
+      '<p>当前 UCM v2 的 _complete_ready_jobs 按作业检查 completed_ranks，Dump 通过 finally 解除源块固定。抢占后重新建立查找快照，先前已打开的窗口仍要分别收尾。取消和抢占也不能互换。</p>'+
+      note('本题没有执行 Store IO，也没有把不同模型的 MTP、Graph、TP2 记录拼成一次成功运行。若需要验证 State 恢复，还要核对 boundary_state_offloads 的组、边界和快照，不可从普通 KV 长度推断。')+
+      refs(ucmRef('connector_scheduler',150,'待释放块'),ucmRef('connector_scheduler',488,'作业完成'),ucmRef('connector_scheduler',547,'合并回执'))+
+      '<div class="pair">'+jump(8,'回看延迟释放',1)+jump(9,'回看迟到结果',1)+jump(10,'回看槽位复用',1)+'</div>');
+}
+
+
+titles.push('抢占与回收','异步回写','MRV2 状态','分块注意力','采样约束','草稿验证','图分派','量化存储','TP 与 CP','性能上界','UCM 联调');
+sections.push(['分配失败','延迟释放'],['事件时钟','旧结果与取消'],['常驻槽映射','状态槽复用'],[],[],[],[],[],[],[],['取消与回执','State 计划']);
+quizzes.push(
+  ['释放时最后使用步骤为 8，已排到 9，已收回 7。开启延迟释放后，队列里的释放边界是哪一步？',['7','8','9'],2,'本例入队时记录 sched_step_seq = 9，最后使用步骤用来决定是否需要延迟。'],
+  ['已因抢占清零进度，旧验证结果拒绝两个草稿，还应再扣进度吗？',['不扣','再减 2','再减 4'],0,'先排空旧份额，旧拒绝数不能重复作用到新进度。'],
+  ['异步样例里，A 的完成通知在哪一次调度到达？',['第 4 次','第 5 次','第 6 次'],2,'最后一次有输入的是第 5 轮，第 6 次空调度带来了 A 的完成通知。'],
+  ['新的块最大分数更大时，要缩放哪一部分？',['仅旧分母','旧分子和旧分母','仅新分子'],1,'旧累积量要一起换到新的指数基准下。'],
+  ['top-p 阈值刚好落在第二个候选的概率区间内，保留几个候选？',['1','2','3'],1,'按概率降序，保留达到阈值的最短前缀，再归一化。'],
+  ['单个草稿被接受且没有触发停止，普通自回归验证需要退几个位置？',['0','1','2'],0,'此时可返回两个 token，拒绝数为 0。'],
+  ['只知道本次有 4 行输入，就能唯一确定 FULL 解码图吗？',['能','不能'],1,'还要检查每请求长度、请求容量以及其他描述符约束。'],
+  ['INT4 每 32 个权重配一个 16 位 scale，平均占多少位？',['4','4.5','5'],1,'4 + 16 / 32 = 4.5，忽略对齐和其他元数据。'],
+  ['行并行输出的局部结果覆盖相同输出坐标，如何合成？',['沿头拼接','逐项求和'],1,'输入维被切分，同一个输出坐标的部分积需要相加。'],
+  ['某类事件占累计时长的 40%，这类事件提速两倍，累计时长减少多少？',['20%','40%','50%'],0,'剩余量为 60% + 40% / 2，端到端收益还要看关键路径。'],
+  ['TP2 的 Dump 只有 R0 回报失败，R1 未返回，可以解除作业的源块固定吗？',['可以','继续等待 R1 终态'],1,'先记录失败，等所有预期 rank 到达终态后再按失败完成并解除固定。']
+);
+function courseNav(){
+  const groups=[[0,7,'基础 · 01–07'],[7,10,'引擎 · 08–10'],[10,18,'专项 · 11–18']];
+  const current=groups.findIndex(([first,end])=>state.tab>=first && state.tab<end);
+  const [first,end]=groups[current];
+  const routes=groups.map(([start,stop,label],i)=>
+    `<button data-next="${start}" data-sub="0" aria-current="${i===current}">${label}</button>`).join('');
+  const chapterButtons=titles.slice(first,end).map((title,i)=>{
+    const chapter=first+i;
+    const correct=answers[chapter]===quizzes[chapter][2];
+    return [chapter,'<span>'+String(chapter+1).padStart(2,'0')+(correct?'　✓':'')+'</span>'+title];
+  });
+  nav.style.setProperty('--cols',end-first);
+  nav.innerHTML='<div class="course-menu">'+routes+'</div>'+buttons('tab',chapterButtons,'pair');
+}
+
+
+// Fixed cases from dispatch_planner.py. Synthetic group metadata, no Store I/O.
+const plannerCases={"load":[[{"policy":"FA","groups":[0],"starts":[0,8],"blocks":[[1,2,3,4]],"checkpoint":[]},{"policy":"WA","groups":[1],"starts":[8],"blocks":[[14]],"checkpoint":[]},{"policy":"State","groups":[2,5],"starts":[8],"blocks":[[24],[54]],"checkpoint":[]}],[{"policy":"FA","groups":[0],"starts":[0,8],"blocks":[[1,2,3,4]],"checkpoint":[]},{"policy":"WA","groups":[1],"starts":[8],"blocks":[[14]],"checkpoint":[]},{"policy":"State","groups":[2,5],"starts":[8],"blocks":[[25],[55]],"checkpoint":[[24],[54]]}]],"dump":[{"handoff":[[2,24,16],[5,54,16]],"matched":8,"limit":24,"plans":[{"policy":"State","groups":[2,5],"starts":[8],"blocks":[[24],[54]],"checkpoint":[]}]},{"handoff":[[2,24,16]],"matched":8,"limit":24,"plans":[]},{"handoff":[[2,23,12],[5,53,12]],"matched":8,"limit":24,"plans":[]},{"handoff":[[2,24,16],[5,54,16]],"matched":16,"limit":24,"plans":[]},{"handoff":[[2,24,16],[5,54,16]],"matched":8,"limit":15,"plans":[]}]};
+function plannerLab(){
+  const plans=plannerCases.load[state.restore];
+  const snapshot=plans.find(p=>p.policy==='State');
+  const record=plannerCases.dump[state.dumpExample];
+  const reason=[
+    '两个参与组在同一边界交接，16 超过原命中边界 8，且能被 8 整除。生成一个计划，保留原始 group ID。',
+    '缺少组 5。只拿到部分 State 组，无法形成完整快照。',
+    '12 可以是原生块边界，却没有对齐 8 token 的 UCM chunk。',
+    '16 已经属于最初命中的前缀。晚到的 hand-off 不能把导入的快照再存一遍。',
+    '该边界超出可哈希范围。可用上限由查找时的长度和哈希前瞻量决定。'
+  ];
+  return intro('同一个 State 快照，为什么有时只给一个目标，有时要给两个？','两个独立的小实验。逻辑 chunk 为 8 个 token，原生块覆盖 4 个位置。FA 组 0 每个 chunk 取两块，WA 组 1 只保留尾块，State 组沿用原始编号 2 和 5。','CPU 计划检查 · 合成输入')+
+    panel('<h3>① 恢复 [0, 16) · 只查一次快照</h3>'+
+      choose('加载阶段','restore',['异步 · 本轮 0 行','同步分层 · 本轮 3 行'])+
+      formula('checkpoint 下标 = 16 − 1 = 15　→ 表项 3<br>running 下标 = 16 + '+(state.restore?3:0)+' − 1　→ 表项 '+(state.restore?4:3))+
+      table(['策略','组 ID','chunk 起点','主目标块'],plans.map(p=>[p.policy,fmt(p.groups),fmt(p.starts),p.blocks.map(fmt).join(' / ')]))+
+      boxes(snapshot.groups.map((id,i)=>['组 '+id+' · checkpoint'+(state.restore?' / running':''),state.restore?'#'+snapshot.checkpoint[i][0]+' / #'+snapshot.blocks[i][0]:'#'+snapshot.blocks[i][0],'info']))+
+      note(state.restore?'一次 State 计划含两类目标。主目标是 running，额外 checkpoint 列表保存原边界。两处复用同一份快照，不能拆成两次独立查找。':'这一步只有 checkpoint 槽。主目标直接落到 checkpoint，额外数组为空，后续由 MRV2 负责原生状态复制。')+
+      refs(ucmRef('dispatch_planner',65,'策略分派'),ucmRef('dispatch_planner',131,'State 恢复')))+
+    panel('<h3>② 处理 boundary_state_offloads · 哪些能保存？</h3>'+
+      choose('引擎交接','dumpExample',['完整','缺组','未对齐','命中范围内','超出上限'])+
+      table(['group_id','block_id','边界 token'],record.handoff)+
+      watch(['原命中边界',record.matched],['可哈希上限',record.limit],['State 计划数',record.plans.length])+
+      note(reason[state.dumpExample],!record.plans.length)+
+      '<small>使用 UCM v2 的本地纯计划函数和 NumPy。组描述与块表为合成输入，哈希键使用占位值。只核对分组、块号和边界，不覆盖真实引擎分配、物理地址、复制和 Store IO。</small>'+
+      refs(ucmRef('connector_scheduler',576,'边界限制'),ucmRef('dispatch_planner',15,'State 保存')));
+}
+
+
+const views=[[replay],[chunked,overlap],[attention,graph],[mtp,spec],[quantized,precision],[parallel],[profile,kernels,connector],
+  [allocationLab,fenceLab],[asyncClock,staleLab],[residentLab,slotLifecycle],
+  [onlineAttention],[samplerKernel],[verificationLab],[graphDispatch],
+  [quantStorage],[tensorComm],[speedLab],[connectorFinal,plannerLab]];
 Object.assign(state,{section:0,query:4,head:0,round:4,story:1,measure:0,case:0});
 const answers={};
 const memoryKey='ascend-vllm-step-lab-v1';
@@ -897,7 +1463,7 @@ function showLab(){
   lab.innerHTML=`
     <div class="between headbar">
       <div class="lineup brand"><i></i>vLLM on Ascend <small>／　MRV2 · 0.34</small></div>
-      <button data-next="${state.tab}" data-sub="${state.section}">七节课程 →</button>
+      <div class="lineup"><button data-next="${state.tab}" data-sub="${state.section}">${state.tab?'返回课程':'基础课程'}</button><button class="primary" data-next="7" data-sub="0">进阶 08–18 →</button></div>
     </div>
     <div class="between hero">
       <div><h1>推理实验台</h1><p class="sub">追踪一轮调度，看看哪些 token 写入了 KV，哪些能留到下一轮。</p></div>
@@ -1239,7 +1805,7 @@ function navigate(tab,section){
 }
 function progress(){
   const done=quizzes.map((q,i)=>answers[i]===q[2]);
-  document.getElementById('progress').innerHTML='<small>自测通过 '+done.filter(Boolean).length+' / 7</small><div class="meterline">'+done.map(ok=>'<i class="'+(ok?'done':'')+'"></i>').join('')+'</div>';
+  document.getElementById('progress').innerHTML='<small>自测通过 '+done.filter(Boolean).length+' / '+quizzes.length+'</small><div class="meterline">'+done.map(ok=>'<i class="'+(ok?'done':'')+'"></i>').join('')+'</div>';
 }
 function quiz(){
   const [question,choices,correct,reason]=quizzes[state.tab];
@@ -1258,17 +1824,28 @@ function render(){
   lab.hidden=!openLab;
   if(openLab){showLab();return}
   progress();
-  nav.innerHTML=buttons('tab',titles.map((t,i)=>[i,'<span>0'+(i+1)+'</span>'+t]),'pair');
+  courseNav();
   const sub=buttons('section',sections[state.tab].map((v,i)=>[i,v]),'switches');
-  screenEl.innerHTML=(sections[state.tab].length?sub:'')+views[state.tab][state.section]()+quiz()+
+  const lesson=views[state.tab][state.section]();
+  const body=state.tab>=7?'<div class="deep gap">'+lesson+'</div>':lesson;
+  screenEl.innerHTML=(sections[state.tab].length?sub:'')+body+quiz()+
     '<footer>vLLM '+esc(data.sync.versions.vllm)+'　·　vLLM-Ascend '+esc(data.sync.versions['vllm-ascend'])+'　·　离线采集。教学推演与历史报告单独标注。<br>数据已内嵌。源码与配套文件链接指向 GitHub。<br><a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/README.md" target="_blank" rel="noopener">实验说明与全部记录</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/capture.py" target="_blank" rel="noopener">逐步采集</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/advanced.py" target="_blank" rel="noopener">进阶采集</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/embed.py" target="_blank" rel="noopener">校验与更新</a></footer>';
 }
 document.addEventListener('click',event=>{
+  const move=event.target.closest('[data-move]');
+  if(move){
+    const {move:key,amount}=move.dataset;
+    state[key]+=Number(amount);
+    render();
+    document.querySelector('[data-key="'+key+'"][aria-pressed=true]').focus({preventScroll:true});
+    return;
+  }
   const pick=event.target.closest('[data-choice]');
   if(pick){
     answers[state.tab]=Number(pick.dataset.choice);
     try{localStorage.setItem(memoryKey,JSON.stringify(answers))}catch{}
     progress();
+    courseNav();
     document.getElementById('quiz').outerHTML=quiz();
     document.querySelector('[data-choice="'+answers[state.tab]+'"]').focus({preventScroll:true});
     return;
@@ -1287,6 +1864,9 @@ document.addEventListener('click',event=>{
   const {key,value}=b.dataset;
   if(key==='tab'){navigate(Number(value),0);return}
   if(key==='section'){navigate(state.tab,Number(value));return}
+  if(key==='pressure')state.allocLine=0;
+  if(key==='clockMode')state.clockEvent=1;
+  if(key==='tile')state.onlineStep=0;
   if(key==='step')state.row=0;
   if(key==='story')state.round=Number(value)?4:1;
   state[key]=key==='mode'?value:Number(value);
