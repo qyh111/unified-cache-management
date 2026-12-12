@@ -1,0 +1,903 @@
+{
+  "mode": "reference",
+  "model": "Qwen3.5-0.8B",
+  "runner": "NPUModelRunner",
+  "scheduler": "BalanceScheduler",
+  "steps": [
+    {
+      "plan": {
+        "request-0": 17
+      },
+      "before": {
+        "request-0": 0
+      },
+      "held": {
+        "request-0": 17
+      },
+      "drafts": {},
+      "worker_ids": [
+        623,
+        264,
+        10849,
+        31925,
+        7495,
+        2981,
+        11,
+        264,
+        8598,
+        24946,
+        8660,
+        264,
+        13280,
+        21664,
+        3618,
+        321,
+        1669
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          264
+        ]
+      },
+      "after": {
+        "request-0": 17
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 17
+      },
+      "held": {
+        "request-0": 18
+      },
+      "drafts": {},
+      "worker_ids": [
+        264
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          2526
+        ]
+      },
+      "after": {
+        "request-0": 18
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 18
+      },
+      "held": {
+        "request-0": 19
+      },
+      "drafts": {},
+      "worker_ids": [
+        2526
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          21664
+        ]
+      },
+      "after": {
+        "request-0": 19
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 19
+      },
+      "held": {
+        "request-0": 20
+      },
+      "drafts": {},
+      "worker_ids": [
+        21664
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          3618
+        ]
+      },
+      "after": {
+        "request-0": 20
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 20
+      },
+      "held": {
+        "request-0": 21
+      },
+      "drafts": {},
+      "worker_ids": [
+        3618
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          4613
+        ]
+      },
+      "after": {
+        "request-0": 21
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 21
+      },
+      "held": {
+        "request-0": 22
+      },
+      "drafts": {},
+      "worker_ids": [
+        4613
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          13
+        ]
+      },
+      "after": {
+        "request-0": 22
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 22
+      },
+      "held": {
+        "request-0": 23
+      },
+      "drafts": {},
+      "worker_ids": [
+        13
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          1216
+        ]
+      },
+      "after": {
+        "request-0": 23
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 23
+      },
+      "held": {
+        "request-0": 24
+      },
+      "drafts": {},
+      "worker_ids": [
+        1216
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          8660
+        ]
+      },
+      "after": {
+        "request-0": 24
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 24
+      },
+      "held": {
+        "request-0": 25
+      },
+      "drafts": {},
+      "worker_ids": [
+        8660
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          279
+        ]
+      },
+      "after": {
+        "request-0": 25
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 25
+      },
+      "held": {
+        "request-0": 26
+      },
+      "drafts": {},
+      "worker_ids": [
+        279
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          2526
+        ]
+      },
+      "after": {
+        "request-0": 26
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 26
+      },
+      "held": {
+        "request-0": 27
+      },
+      "drafts": {},
+      "worker_ids": [
+        2526
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          21664
+        ]
+      },
+      "after": {
+        "request-0": 27
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 27
+      },
+      "held": {
+        "request-0": 28
+      },
+      "drafts": {},
+      "worker_ids": [
+        21664
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          3618
+        ]
+      },
+      "after": {
+        "request-0": 28
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 28
+      },
+      "held": {
+        "request-0": 29
+      },
+      "drafts": {},
+      "worker_ids": [
+        3618
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          321
+        ]
+      },
+      "after": {
+        "request-0": 29
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 29
+      },
+      "held": {
+        "request-0": 30
+      },
+      "drafts": {},
+      "worker_ids": [
+        321
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          1669
+        ]
+      },
+      "after": {
+        "request-0": 30
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 30
+      },
+      "held": {
+        "request-0": 31
+      },
+      "drafts": {},
+      "worker_ids": [
+        1669
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          264
+        ]
+      },
+      "after": {
+        "request-0": 31
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 31
+      },
+      "held": {
+        "request-0": 32
+      },
+      "drafts": {},
+      "worker_ids": [
+        264
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          2526
+        ]
+      },
+      "after": {
+        "request-0": 32
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 32
+      },
+      "held": {
+        "request-0": 33
+      },
+      "drafts": {},
+      "worker_ids": [
+        2526
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          21664
+        ]
+      },
+      "after": {
+        "request-0": 33
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 33
+      },
+      "held": {
+        "request-0": 34
+      },
+      "drafts": {},
+      "worker_ids": [
+        21664
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          3618
+        ]
+      },
+      "after": {
+        "request-0": 34
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 34
+      },
+      "held": {
+        "request-0": 35
+      },
+      "drafts": {},
+      "worker_ids": [
+        3618
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          4613
+        ]
+      },
+      "after": {
+        "request-0": 35
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 35
+      },
+      "held": {
+        "request-0": 36
+      },
+      "drafts": {},
+      "worker_ids": [
+        4613
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          13
+        ]
+      },
+      "after": {
+        "request-0": 36
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 36
+      },
+      "held": {
+        "request-0": 37
+      },
+      "drafts": {},
+      "worker_ids": [
+        13
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          1216
+        ]
+      },
+      "after": {
+        "request-0": 37
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 37
+      },
+      "held": {
+        "request-0": 38
+      },
+      "drafts": {},
+      "worker_ids": [
+        1216
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          8660
+        ]
+      },
+      "after": {
+        "request-0": 38
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 38
+      },
+      "held": {
+        "request-0": 39
+      },
+      "drafts": {},
+      "worker_ids": [
+        8660
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          279
+        ]
+      },
+      "after": {
+        "request-0": 39
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 39
+      },
+      "held": {
+        "request-0": 40
+      },
+      "drafts": {},
+      "worker_ids": [
+        279
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          2526
+        ]
+      },
+      "after": {
+        "request-0": 40
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 40
+      },
+      "held": {
+        "request-0": 41
+      },
+      "drafts": {},
+      "worker_ids": [
+        2526
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          21664
+        ]
+      },
+      "after": {
+        "request-0": 41
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 41
+      },
+      "held": {
+        "request-0": 42
+      },
+      "drafts": {},
+      "worker_ids": [
+        21664
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          3618
+        ]
+      },
+      "after": {
+        "request-0": 42
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 42
+      },
+      "held": {
+        "request-0": 43
+      },
+      "drafts": {},
+      "worker_ids": [
+        3618
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          321
+        ]
+      },
+      "after": {
+        "request-0": 43
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 43
+      },
+      "held": {
+        "request-0": 44
+      },
+      "drafts": {},
+      "worker_ids": [
+        321
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          1669
+        ]
+      },
+      "after": {
+        "request-0": 44
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 44
+      },
+      "held": {
+        "request-0": 45
+      },
+      "drafts": {},
+      "worker_ids": [
+        1669
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          264
+        ]
+      },
+      "after": {
+        "request-0": 45
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 45
+      },
+      "held": {
+        "request-0": 46
+      },
+      "drafts": {},
+      "worker_ids": [
+        264
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          2526
+        ]
+      },
+      "after": {
+        "request-0": 46
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 46
+      },
+      "held": {
+        "request-0": 47
+      },
+      "drafts": {},
+      "worker_ids": [
+        2526
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          21664
+        ]
+      },
+      "after": {
+        "request-0": 47
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 47
+      },
+      "held": {
+        "request-0": 48
+      },
+      "drafts": {},
+      "worker_ids": [
+        21664
+      ],
+      "rejected": 0,
+      "count": 1,
+      "emitted": {
+        "request-0": [
+          3618
+        ]
+      },
+      "after": {}
+    }
+  ],
+  "results": [
+    {
+      "prompt": "In a rain-soaked market, a clockmaker opened a tiny wooden box and found",
+      "ids": [
+        623,
+        264,
+        10849,
+        31925,
+        7495,
+        2981,
+        11,
+        264,
+        8598,
+        24946,
+        8660,
+        264,
+        13280,
+        21664,
+        3618,
+        321,
+        1669
+      ],
+      "outputs": [
+        264,
+        2526,
+        21664,
+        3618,
+        4613,
+        13,
+        1216,
+        8660,
+        279,
+        2526,
+        21664,
+        3618,
+        321,
+        1669,
+        264,
+        2526,
+        21664,
+        3618,
+        4613,
+        13,
+        1216,
+        8660,
+        279,
+        2526,
+        21664,
+        3618,
+        321,
+        1669,
+        264,
+        2526,
+        21664,
+        3618
+      ],
+      "text": " a small wooden box inside. He opened the small wooden box and found a small wooden box inside. He opened the small wooden box and found a small wooden box"
+    }
+  ],
+  "vocab": {
+    "4613": " inside",
+    "1669": " found",
+    "264": " a",
+    "11": ",",
+    "13": ".",
+    "8598": " clock",
+    "279": " the",
+    "21664": " wooden",
+    "3618": " box",
+    "2981": " market",
+    "31925": "-so",
+    "1216": " He",
+    "321": " and",
+    "7495": "aked",
+    "8660": " opened",
+    "2526": " small",
+    "13280": " tiny",
+    "10849": " rain",
+    "623": "In",
+    "24946": "maker"
+  }
+}

@@ -1,0 +1,73 @@
+# vLLM on Ascend · 从一轮推理到性能分析
+
+**[下载单文件课程](https://raw.githubusercontent.com/qyh111/unified-cache-management/docs/vllm-step-lab/examples/vllm-step-lab/index.html)**。如果浏览器显示源码，保存为 `index.html` 后在浏览器打开。课程内嵌实验数据，离线学习无需模型、NPU 或 Python。每节有一道自测，答题进度保存在浏览器本地。配套源码链接需要联网。
+
+也可以用命令下载到当前目录。
+
+```sh
+curl -fL https://raw.githubusercontent.com/qyh111/unified-cache-management/docs/vllm-step-lab/examples/vllm-step-lab/index.html -o vllm-step-lab.html
+```
+
+| 章节 | 先预测，再点开确认 | 记录 |
+|---|---|---|
+| **01 推理回放** | 混合批次中，哪两行会进入 LM Head？ | [同步](sync.json) |
+| **02 分块预填** · **异步** | 预算 128，长请求到第几步才有输出？ | [三请求](batch.json) · [异步](async.json) |
+| **03 Attention** · **图模式** | 两个 Q 头共用一份 KV，权重会相同吗？ | [逐头权重](attention.json) · [ACLGraph](graph.json) |
+| **04 MTP** · **三草稿推演** | 第 5 轮拒绝后，进度回到 23、24 还是 25？ | [首都](mtp.json) · [对照](reference.json) · [故事](mtp_story.json) · [对照](reference_story.json) |
+| **05 量化** · **手算** | 量化投影后，KV 占用会跟着变吗？ | [误差与尺度](quant.json) |
+| **06 并行** | TP2 每卡的 QKV 权重有多少行？ | [两卡元数据](tp2.json) |
+| **07 引擎耗时** · **算子** · **UCM** | 哪些时间能相加？前缀命中后还有哪些计算？ | [Host](profile.json) · [设备事件汇总](kernels.json) |
+
+## 前 15 分钟，先盯住 Paris
+
+1. **第 1 步**　A 输入 5 个 token，最后一行预测出带前导空格的 Paris，ID 12095。此时模型吃过 5 个 token，用户已经能看到第 6 个。把“采到 token”和“这个 token 的 KV 已写入”分开。
+2. **第 2 步**　A 要把上次的 12095 喂回去，B 新到，要处理 14 个输入。Scheduler 给出的工作量是 A 1 行、B 14 行。Executor 把计划传给 Worker，Ascend 的 NPUModelRunner 通过上游 MRV2 主流程准备本轮的扁平输入。
+3. **点行 0、行 7、行 14**　每个请求内独立计数。行 0 是 A 的位置 5，槽位 133。行 7 是 B 的位置 6，只能读到 B 的位置 0 到 6。行 14 是 B 的最后一行，位置 13，槽位 269。块大小为 128。这次两条请求各自只涉及一块，每步记录块表首列。
+4. **展开“一次前向”**　两段的范围是 [0,1) 和 [1,15)。15 行都要经过 28 层 Transformer。这里两条请求都到达可采样边界，只取两段的末行 0 和 14，LM Head 将 2 × 1024 映射为 2 × 151936。
+5. **看候选分数**　A 的句号和逗号分别为 19.25、19.125。temperature=0 时选择句号。B 选了一个空格，下一步把空格作为输入才得到 6。输出文本看上去很短也可能包含多次采样。下方条长取 exp(logit − 最大 logit)，只展示相对分数，不代表贪心采样有随机性。
+6. **跳到第 5 步**　A 结束后，B 变为当前唯一一行，常驻槽仍是 2。比较请求槽、批次行和物理 KV 槽位。
+
+## 后 15 分钟，每次只改一个条件
+
+- **同步与异步**　看请求 A 在第 2 次 schedule 后的三个计数。异步时是 6、6、2。收回第 1 步结果后是 6、1、1。两次调度可先后发出，后一轮的实际输入仍依赖前一轮输出。计数记录的是调度器视角，不能据此推断算子正在运行多少微秒。
+- **ACLGraph**　对照同步 Eager，前两步 NONE，后三步 FULL。模式来自运行时 batch_desc。两组输出相同只覆盖这两个短提示。当前配置没有观察到补齐行或 PIECEWISE 执行。
+- **投机**　先猜接受 1 个草稿时能返回几个 token，再看被拒的 2 个位置如何回退。保持贪心且没有停止条件时，能返回 1 个接受的草稿和 1 个纠正 token。
+- **量化**　比较普通输入和整体缩小，再加入大值。思考为什么对称动态量化在数值尺度改变后，误差取决于最大值和同一行其他值的比例。
+- **并行**　先选 TP2，预估每个 rank 的 Q/K/V 宽度为 1024/512/512，再看 PP 和 DP 如何改变 KV 的归属。CP 与 EP 为概念演示。
+
+
+## 实验边界
+
+环境为 Ascend 910B3、vLLM 0.34.0、vLLM-Ascend 0.34.0rc1。源码导航使用 [vLLM](https://github.com/vllm-project/vllm/tree/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca) 和 [vLLM-Ascend](https://github.com/vllm-project/vllm-ascend/tree/db3368679d978d8ee27b0e153c8a4787fc751bbc) 的固定快照。镜像构建版本与链接中的提交可能有差异。
+
+- Qwen3-0.6B 的主线使用 BF16。三请求实验先跑 7 步，后续首层实验使用单独请求。Attention 权重由首层真实 QKV 在 CPU 复算。W8A8 使用 NPU 算子重算首层投影，W4A8 与 K 的 INT8 对照采用 CPU 还原。
+- Qwen3.5-0.8B 的 MTP 实验使用 BF16 和 FP32 SSM 状态，贪心解码，每轮一个草稿。故事样例记录 Worker 的真实验证输入和拒绝数。请求收尾时可能因长度上限而截断，单独标注。
+- 两卡实验读取 TP2 两个 rank 的首层元数据。其他切分策略为教学推演。UCM 案例为独立的历史观测，本次采集没有验证 Store IO。
+- 设备读取会引入同步。性能实验分开采集引擎耗时、主机调用区间和 NPU 事件。仅发布汇总和教学数据，未包含原始设备 trace。短请求的结果不能外推为线上服务吞吐。
+
+## 检查数据或重新采集
+
+在本目录执行 `python3 embed.py`，使用 Python 标准库校验固定样例并刷新 HTML。默认读取随附的 `kernels.json`。若存在新采集的 `device_trace.json.gz`，会从 Ascend Hardware 进程的 KERNEL 事件重新生成汇总。
+
+重新采集为可选步骤，会写入同名记录。请使用独立副本和预先准备好模型的 Ascend 环境。以下路径为示例，每条命令在独立进程中运行。
+
+```sh
+export QWEN3_MODEL=/models/Qwen3-0.6B
+export QWEN35_MODEL=/models/Qwen3.5-0.8B
+# 单卡
+python3 capture.py sync
+python3 capture.py async
+python3 capture.py graph
+python3 advanced.py batch
+python3 advanced.py profile
+python3 advanced.py mtp
+python3 advanced.py reference
+python3 advanced.py mtp --story
+python3 advanced.py reference --story
+
+# 双卡
+PYTHONPATH="$PWD:$PYTHONPATH" VLLM_WORKER_MULTIPROC_METHOD=spawn python3 tensor_parallel.py
+python3 embed.py
+```
+
+采集依赖对应版本的内部接口。重新采集时先核对模型版本、tokenizer、执行设备和采样参数。新的原始 trace、日志和机器路径应留在采集环境中。

@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vLLM on Ascend · 从调度到性能分析</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f38;--soft:#56717b;--line:#d9e3e6;--a:#036959;--ap:#dbf3ec;--b:#4257ae;--bp:#e9edff;--bg:#f4f7f8}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+main,header{width:min(1100px,94%);margin:auto}
+header{padding:28px 0 16px}
+.bar,.pair,.steps,.choices,nav,.tokens,.around{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.around{justify-content:space-between}
+.bar{color:var(--a);font-size:12px;letter-spacing:1.4px;font-weight:700}
+.bar:before{content:"";width:9px;height:9px;background:var(--a);border-radius:50%}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;line-height:1.35;margin:5px 0}
+h2{font-size:21px;line-height:1.45}
+h3{font-size:16px}
+small,.sub,summary,footer{font-size:13px;color:var(--soft)}
+button,a,summary{cursor:pointer}
+a{color:var(--a);text-underline-offset:3px}
+button{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:8px;padding:6px 13px}
+button:hover{border-color:var(--a)}
+button:focus-visible,summary:focus-visible{outline:3px solid #d18229}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+nav{gap:6px;margin-top:17px}
+nav button{border:0;background:transparent;font-weight:600}
+nav button[aria-pressed=false]:hover{background:#e4eeed}
+.tag{display:inline-block;background:var(--ap);color:var(--a);padding:3px 10px;border-radius:5px;font-size:13px;font-weight:600}
+.tag.sim{color:#8a5200;background:#fff0d6}
+main{display:grid;gap:13px;padding-bottom:32px}
+.panel{background:#fff;border:1px solid var(--line);padding:18px 21px;border-radius:14px;min-width:0}
+.flex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.intro{border-left:3px solid var(--a);padding-left:13px}
+.intro p{margin-top:4px;color:#45606a}
+.choices{margin:8px 0;gap:6px}
+.choices button, .steps button{font-size:14px}
+.steps{align-items:stretch;gap:6px}
+.steps button{flex:1 1 88px;text-align:left;padding:8px 12px}
+.steps button span{display:block;font-size:12px;opacity:.85}
+.letter,.token,.pill{padding:4px 9px;border-radius:6px;background:#eef2f4;font-size:14px}
+.A{background:var(--ap);color:var(--a)}
+.B{background:var(--bp);color:var(--b)}
+b,strong{font-weight:600}
+code,.mono,td,.token{font-family:"SFMono-Regular",Consolas,monospace;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+code{background:#eff3f5;border-radius:4px;padding:2px 5px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:10px;align-items:center;padding:14px 18px;background:#153640;color:#fff;border-radius:12px}
+.flow span{display:block;color:#bbdbdc;font-size:12px}
+.flow i{font-style:normal;color:#79bcb8}
+.flow b{display:block;font-size:15px}
+.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gap{display:grid;gap:10px;min-width:0}
+.grid{display:grid;grid-template-columns:114px repeat(var(--n),minmax(0,1fr));gap:3px;align-items:stretch;font-family:ui-monospace,monospace;font-size:13px;margin:13px 0 9px}
+.grid>div{min-height:28px;text-align:center;padding:4px 0;display:grid;align-items:center;border-radius:4px;overflow-wrap:anywhere}
+.grid>div:first-child,.grid .k{color:var(--soft);text-align:left;font-family:inherit}
+.rowend{box-shadow:inset 0 -3px currentColor;font-weight:700}
+.rowpick{border:0;border-radius:4px;min-width:0;padding:4px 0;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.grid .chosen{outline:2px solid currentColor;outline-offset:-2px}
+.grid [data-row]{cursor:pointer}
+.readout{padding:9px 12px;background:#f1f6f7;border-radius:7px;font-size:14px}
+.readout b{white-space:nowrap}
+.readout .tokens{margin:7px 0 3px;gap:4px}
+.readout .tokens span{padding:1px 8px;border-radius:4px}
+.readout .tokens span:last-child{box-shadow:inset 0 -2px currentColor;font-weight:700}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr));gap:24px}
+.score{display:grid;grid-template-columns:26px minmax(65px,1fr) 64px 2fr 58px;align-items:center;gap:6px;font-size:13px;margin-top:6px}
+.track{background:#ecf1f2;border-radius:3px;height:9px}
+.fill{height:100%;background:var(--tone);border-radius:3px}
+.label{color:var(--soft);font-size:12px}
+table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
+th,td{padding:7px 5px;border-bottom:1px solid #e9eef0;vertical-align:top;overflow-wrap:anywhere}
+th{font-size:13px;font-weight:500;color:var(--soft)}
+td{font-size:14px}tr.active{background:var(--ap)}
+.tip{padding:12px 15px;background:#e9f1f2;border-radius:9px}
+details p{margin:8px 0}
+details summary{font-weight:600}
+footer{overflow-wrap:anywhere}
+nav .pair{width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+nav button{background:#e7eef0;text-align:left;padding:8px 10px;font-size:14px}
+nav button span{display:block;font-size:11px;font-weight:500;letter-spacing:.8px;opacity:.85}
+.switches{display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.switches button{background:none;color:var(--soft);border:0;border-radius:0;padding:0 0 8px;font-size:14px}
+.switches button[aria-pressed=true]{font-weight:600;color:var(--a);box-shadow:inset 0 -3px var(--a)}
+.strip{height:24px;border-radius:5px;background:#edf2f4;display:flex;overflow:hidden}
+.strip i{display:block;height:100%;background:var(--a)}
+.strip .b{background:var(--b)}.strip .c{background:#c67b28}
+.lane{display:grid;grid-template-columns:5em 1fr minmax(120px,1fr);align-items:center;gap:9px}
+.heat{display:grid;grid-template-columns:1fr repeat(5,1fr);gap:4px;text-align:center;align-items:center;font-size:14px}
+.heat>span,.heat>button{min-width:0;padding:10px 2px;border-radius:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.heat .blocked{background:repeating-linear-gradient(135deg,#f0f3f5 0 4px,#f9fafb 4px 7px);color:var(--soft)}
+.quiz{background:#e5eff2;border:0}
+.quiz .choices{margin:1px 0}.quiz .choices button{text-align:left}
+.quiz .answer{font-size:14px}
+.range{position:relative;height:12px;border-radius:3px;background:#edf2f4;margin-top:5px}
+.range>i{display:block;position:absolute;height:100%;min-width:1px;background:var(--a);border-radius:3px}
+.range>i.inner{background:var(--b)}
+.meterline{width:130px;display:flex;gap:4px}
+.meterline i{height:5px;border-radius:2px;flex:1;background:#cfdee1}
+.meterline i.done{background:var(--a)}
+footer a{overflow-wrap:anywhere}
+.panel p{overflow-wrap:anywhere}
+@media(max-width:940px){nav .pair{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:630px){nav .pair{grid-template-columns:repeat(3,1fr)}nav button{font-size:13px}.lane{grid-template-columns:4em 1fr}.lane .sub{grid-column:2}.heat{font-size:12px;gap:2px}.flow{overflow-wrap:anywhere}.heat>button{padding-inline:0;font-size:12px}}
+@media(max-width:390px){nav button{padding:6px!important}.heat>span{font-size:11px}}
+.rank{display:grid;gap:5px;padding:10px 12px;background:#eff4f6;border-radius:8px}
+.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}
+.diagram{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px auto}
+.diagram .token{font-size:16px;padding:10px 14px}
+@media(max-width:800px){
+  .grid{grid-template-columns:repeat(var(--n),minmax(0,1fr));font-size:12px;gap:2px}
+  .grid .k{grid-column:1/-1;min-height:18px;padding:0}
+  .flex{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr auto 1fr;gap:12px}.flow i:nth-child(4){display:none}
+  .panel{padding:15px}nav button{padding:7px 9px}
+}
+@media(max-width:540px){
+  .grid.wide{grid-template-columns:1fr 1.1fr 1.2fr 1fr 1fr 1.3fr}
+  .grid.wide .k{grid-column:auto}
+  .grid.wide>div{font-size:12px}
+  .steps button{flex-basis:26%;padding:8px}
+  header{padding-top:15px}.bar{letter-spacing:.6px}button{min-height:40px}
+  .panel{padding:12px}.flow b,td{font-size:13px}
+}
+</style>
+<header>
+<div class="around"><div class="bar">ASCEND 910B3　/　vLLM 0.34</div><div id="progress" class="pair"></div></div>
+<h1>从一轮推理到性能分析</h1>
+<p class="sub">先看第 2 步，再沿着同一条请求看调度、计算和回写。每节末尾有一道自测，答完可以直接跳到下一节。</p>
+<nav id="nav" aria-label="章节"></nav>
+</header>
+<main id="screen"></main>
+<script id="records" type="application/json">{"sync":{"mode":"sync","steps":[{"step":1,"plan":{"request-0":5},"finished":[],"before":{"request-0":[0,0,0]},"ids":[785,6722,315,9625,374],"positions":[0,1,2,3,4],"reqs":["request-0"],"starts":[0,5],"indices":[4],"mapping":[3],"padded":5,"mode":"NONE","slots":[128,129,130,131,132],"blocks":[1],"hidden":[5,1024],"logits":[1,151936],"top":[[12095,7407,279]],"scores":[[17.5,14.3125,14.0625]],"sampled":[12095]},{"step":2,"plan":{"request-0":1,"request-1":14},"finished":[],"before":{"request-0":[5,0,0],"request-1":[0,0,0]},"ids":[12095,16,11,220,17,11,220,18,11,220,19,11,220,20,11],"positions":[5,0,1,2,3,4,5,6,7,8,9,10,11,12,13],"reqs":["request-0","request-1"],"starts":[0,1,15],"indices":[0,14],"mapping":[3,2],"padded":15,"mode":"NONE","slots":[133,256,257,258,259,260,261,262,263,264,265,266,267,268,269],"blocks":[1,2],"hidden":[15,1024],"logits":[2,151936],"top":[[13,11,323],[220,2503,60353]],"scores":[[19.25,19.125,15.9375],[20.75,16.5,15.1875]],"sampled":[13,220]},{"step":3,"plan":{"request-0":1,"request-1":1},"finished":[],"before":{"request-0":[6,0,0],"request-1":[14,0,0]},"ids":[13,220],"positions":[6,14],"reqs":["request-0","request-1"],"starts":[0,1,2],"indices":[0,1],"mapping":[3,2],"padded":2,"mode":"NONE","slots":[134,270],"blocks":[1,2],"hidden":[2,1024],"logits":[2,151936],"top":[[576,15920,3555],[21,16,20]],"scores":[[17.0,15.5625,15.4375],[23.125,18.125,18.0]],"sampled":[576,21]},{"step":4,"plan":{"request-0":1,"request-1":1},"finished":[],"before":{"request-0":[7,0,0],"request-1":[15,0,0]},"ids":[576,21],"positions":[7,15],"reqs":["request-0","request-1"],"starts":[0,1,2],"indices":[0,1],"mapping":[3,2],"padded":2,"mode":"NONE","slots":[135,271],"blocks":[1,2],"hidden":[2,1024],"logits":[2,151936],"top":[[6722,7042,1372],[11,92,60]],"scores":[[18.25,14.8125,14.375],[17.875,13.625,13.5625]],"sampled":[6722,11]},{"step":5,"plan":{"request-1":1},"finished":["request-0"],"before":{"request-1":[16,0,0]},"ids":[11],"positions":[16],"reqs":["request-1"],"starts":[0,1],"indices":[0],"mapping":[2],"padded":1,"mode":"NONE","slots":[272],"blocks":[2],"hidden":[1,1024],"logits":[1,151936],"top":[[220,2503,60353]],"scores":[[20.75,16.25,15.0625]],"sampled":[220]}],"events":[{"event":"schedule","step":1,"state":{"request-0":[5,5,0]}},{"event":"update","step":1,"state":{"request-0":[5,0,0]}},{"event":"schedule","step":2,"state":{"request-0":[6,1,0],"request-1":[14,14,0]}},{"event":"update","step":2,"state":{"request-0":[6,0,0],"request-1":[14,0,0]}},{"event":"schedule","step":3,"state":{"request-0":[7,1,0],"request-1":[15,1,0]}},{"event":"update","step":3,"state":{"request-0":[7,0,0],"request-1":[15,0,0]}},{"event":"schedule","step":4,"state":{"request-0":[8,1,0],"request-1":[16,1,0]}},{"event":"update","step":4,"state":{"request-1":[16,0,0]}},{"event":"schedule","step":5,"state":{"request-1":[17,1,0]}},{"event":"update","step":5,"state":{}}],"results":[{"prompt":"The capital of France is","inputs":[785,6722,315,9625,374],"outputs":[12095,13,576,6722],"text":" Paris. The capital"},{"prompt":"1, 2, 3, 4, 5,","inputs":[16,11,220,17,11,220,18,11,220,19,11,220,20,11],"outputs":[220,21,11,220],"text":" 6, "}],"vocab":{"785":"The","6722":" capital","315":" of","9625":" France","374":" is","12095":" Paris","7407":" located","279":" the","16":"1","11":",","220":" ","17":"2","18":"3","19":"4","20":"5","13":".","323":" and","2503":" ...","60353":" ...,","576":" The","15920":" Which","3555":" What","21":"6","7042":" population","1372":" number","92":"}","60":"]"},"versions":{"vllm":"0.34.0+empty","vllm-ascend":"0.34.0rc1","torch":"2.10.0+cpu","torch-npu":"2.10.0.post7"},"sources":{"schedule":["vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py",169],"update_from_output":["vllm/vllm/v1/core/sched/scheduler.py",2301],"prepare_inputs":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",1256],"prepare_attn":["vllm/vllm/v1/worker/gpu/model_runner.py",1665],"sample":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",1300],"execute_model":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",785],"sampler":["vllm/vllm/v1/worker/gpu/sample/sampler.py",131]},"model":"Qwen3-0.6B","block_size":128,"scheduler":"BalanceScheduler","runner":"NPUModelRunner","async_scheduling":false},"async":{"mode":"async","steps":[{"step":1,"plan":{"request-0":5},"finished":[],"before":{"request-0":[0,0,0]},"ids":[785,6722,315,9625,374],"positions":[0,1,2,3,4],"reqs":["request-0"],"starts":[0,5],"indices":[4],"mapping":[3],"padded":5,"mode":"NONE","slots":[128,129,130,131,132],"blocks":[1],"hidden":[5,1024],"logits":[1,151936],"top":[[12095,7407,279]],"scores":[[17.5,14.3125,14.0625]],"sampled":[12095]},{"step":2,"plan":{"request-0":1,"request-1":14},"finished":[],"before":{"request-0":[5,5,1],"request-1":[0,0,0]},"ids":[12095,16,11,220,17,11,220,18,11,220,19,11,220,20,11],"positions":[5,0,1,2,3,4,5,6,7,8,9,10,11,12,13],"reqs":["request-0","request-1"],"starts":[0,1,15],"indices":[0,14],"mapping":[3,2],"padded":15,"mode":"NONE","slots":[133,256,257,258,259,260,261,262,263,264,265,266,267,268,269],"blocks":[1,2],"hidden":[15,1024],"logits":[2,151936],"top":[[13,11,323],[220,2503,60353]],"scores":[[19.25,19.125,15.9375],[20.75,16.5,15.1875]],"sampled":[13,220]},{"step":3,"plan":{"request-0":1,"request-1":1},"finished":[],"before":{"request-0":[6,1,1],"request-1":[14,14,1]},"ids":[13,220],"positions":[6,14],"reqs":["request-0","request-1"],"starts":[0,1,2],"indices":[0,1],"mapping":[3,2],"padded":2,"mode":"NONE","slots":[134,270],"blocks":[1,2],"hidden":[2,1024],"logits":[2,151936],"top":[[576,15920,3555],[21,16,20]],"scores":[[17.0,15.5625,15.4375],[23.125,18.125,18.0]],"sampled":[576,21]},{"step":4,"plan":{"request-0":1,"request-1":1},"finished":[],"before":{"request-0":[7,1,1],"request-1":[15,1,1]},"ids":[576,21],"positions":[7,15],"reqs":["request-0","request-1"],"starts":[0,1,2],"indices":[0,1],"mapping":[3,2],"padded":2,"mode":"NONE","slots":[135,271],"blocks":[1,2],"hidden":[2,1024],"logits":[2,151936],"top":[[6722,7042,1372],[11,92,60]],"scores":[[18.25,14.8125,14.375],[17.875,13.625,13.5625]],"sampled":[6722,11]},{"step":5,"plan":{"request-1":1},"finished":[],"before":{"request-0":[8,1,1],"request-1":[16,1,1]},"ids":[11],"positions":[16],"reqs":["request-1"],"starts":[0,1],"indices":[0],"mapping":[2],"padded":1,"mode":"NONE","slots":[272],"blocks":[2],"hidden":[1,1024],"logits":[1,151936],"top":[[220,2503,60353]],"scores":[[20.75,16.25,15.0625]],"sampled":[220]},{"step":6,"plan":{},"finished":["request-0"],"before":{"request-1":[17,1,1]}}],"events":[{"event":"schedule","step":1,"state":{"request-0":[5,5,1]}},{"event":"schedule","step":2,"state":{"request-0":[6,6,2],"request-1":[14,14,1]}},{"event":"update","step":1,"state":{"request-0":[6,1,1],"request-1":[14,14,1]}},{"event":"schedule","step":3,"state":{"request-0":[7,2,2],"request-1":[15,15,2]}},{"event":"update","step":2,"state":{"request-0":[7,1,1],"request-1":[15,1,1]}},{"event":"schedule","step":4,"state":{"request-0":[8,2,2],"request-1":[16,2,2]}},{"event":"update","step":3,"state":{"request-0":[8,1,1],"request-1":[16,1,1]}},{"event":"schedule","step":5,"state":{"request-0":[8,1,1],"request-1":[17,2,2]}},{"event":"update","step":4,"state":{"request-1":[17,1,1]}},{"event":"schedule","step":6,"state":{"request-1":[17,1,1]}},{"event":"update","step":5,"state":{}}],"results":[{"prompt":"The capital of France is","inputs":[785,6722,315,9625,374],"outputs":[12095,13,576,6722],"text":" Paris. The capital"},{"prompt":"1, 2, 3, 4, 5,","inputs":[16,11,220,17,11,220,18,11,220,19,11,220,20,11],"outputs":[220,21,11,220],"text":" 6, "}],"vocab":{"785":"The","6722":" capital","315":" of","9625":" France","374":" is","12095":" Paris","7407":" located","279":" the","16":"1","11":",","220":" ","17":"2","18":"3","19":"4","20":"5","13":".","323":" and","2503":" ...","60353":" ...,","576":" The","15920":" Which","3555":" What","21":"6","7042":" population","1372":" number","92":"}","60":"]"},"versions":{"vllm":"0.34.0+empty","vllm-ascend":"0.34.0rc1","torch":"2.10.0+cpu","torch-npu":"2.10.0.post7"},"sources":{"schedule":["vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py",169],"update_from_output":["vllm/vllm/v1/core/sched/scheduler.py",2301],"prepare_inputs":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",1256],"prepare_attn":["vllm/vllm/v1/worker/gpu/model_runner.py",1665],"sample":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",1300],"execute_model":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",785],"sampler":["vllm/vllm/v1/worker/gpu/sample/sampler.py",131]},"model":"Qwen3-0.6B","block_size":128,"scheduler":"AsyncScheduler","runner":"NPUModelRunner","async_scheduling":true},"graph":{"mode":"graph","steps":[{"step":1,"plan":{"request-0":5},"finished":[],"before":{"request-0":[0,0,0]},"ids":[785,6722,315,9625,374],"positions":[0,1,2,3,4],"reqs":["request-0"],"starts":[0,5],"indices":[4],"mapping":[3],"padded":5,"mode":"NONE","slots":[128,129,130,131,132],"blocks":[1],"hidden":[5,1024],"logits":[1,151936],"top":[[12095,7407,279]],"scores":[[17.5,14.3125,14.0625]],"sampled":[12095]},{"step":2,"plan":{"request-0":1,"request-1":14},"finished":[],"before":{"request-0":[5,0,0],"request-1":[0,0,0]},"ids":[12095,16,11,220,17,11,220,18,11,220,19,11,220,20,11],"positions":[5,0,1,2,3,4,5,6,7,8,9,10,11,12,13],"reqs":["request-0","request-1"],"starts":[0,1,15],"indices":[0,14],"mapping":[3,2],"padded":15,"mode":"NONE","slots":[133,256,257,258,259,260,261,262,263,264,265,266,267,268,269],"blocks":[1,2],"hidden":[15,1024],"logits":[2,151936],"top":[[13,11,323],[220,2503,60353]],"scores":[[19.25,19.125,15.9375],[20.75,16.5,15.1875]],"sampled":[13,220]},{"step":3,"plan":{"request-0":1,"request-1":1},"finished":[],"before":{"request-0":[6,0,0],"request-1":[14,0,0]},"ids":[13,220],"positions":[6,14],"reqs":["request-0","request-1"],"starts":[0,1,2],"indices":[0,1],"mapping":[3,2],"padded":2,"mode":"FULL","slots":[134,270],"blocks":[1,2],"hidden":[2,1024],"logits":[2,151936],"top":[[576,15920,3555],[21,16,20]],"scores":[[17.0,15.5625,15.4375],[23.125,18.125,18.0]],"sampled":[576,21]},{"step":4,"plan":{"request-0":1,"request-1":1},"finished":[],"before":{"request-0":[7,0,0],"request-1":[15,0,0]},"ids":[576,21],"positions":[7,15],"reqs":["request-0","request-1"],"starts":[0,1,2],"indices":[0,1],"mapping":[3,2],"padded":2,"mode":"FULL","slots":[135,271],"blocks":[1,2],"hidden":[2,1024],"logits":[2,151936],"top":[[6722,7042,1372],[11,92,60]],"scores":[[18.25,14.8125,14.375],[17.875,13.625,13.5625]],"sampled":[6722,11]},{"step":5,"plan":{"request-1":1},"finished":["request-0"],"before":{"request-1":[16,0,0]},"ids":[11],"positions":[16],"reqs":["request-1"],"starts":[0,1],"indices":[0],"mapping":[2],"padded":1,"mode":"FULL","slots":[272],"blocks":[2],"hidden":[1,1024],"logits":[1,151936],"top":[[220,2503,60353]],"scores":[[20.75,16.25,15.0625]],"sampled":[220]}],"events":[{"event":"schedule","step":1,"state":{"request-0":[5,5,0]}},{"event":"update","step":1,"state":{"request-0":[5,0,0]}},{"event":"schedule","step":2,"state":{"request-0":[6,1,0],"request-1":[14,14,0]}},{"event":"update","step":2,"state":{"request-0":[6,0,0],"request-1":[14,0,0]}},{"event":"schedule","step":3,"state":{"request-0":[7,1,0],"request-1":[15,1,0]}},{"event":"update","step":3,"state":{"request-0":[7,0,0],"request-1":[15,0,0]}},{"event":"schedule","step":4,"state":{"request-0":[8,1,0],"request-1":[16,1,0]}},{"event":"update","step":4,"state":{"request-1":[16,0,0]}},{"event":"schedule","step":5,"state":{"request-1":[17,1,0]}},{"event":"update","step":5,"state":{}}],"results":[{"prompt":"The capital of France is","inputs":[785,6722,315,9625,374],"outputs":[12095,13,576,6722],"text":" Paris. The capital"},{"prompt":"1, 2, 3, 4, 5,","inputs":[16,11,220,17,11,220,18,11,220,19,11,220,20,11],"outputs":[220,21,11,220],"text":" 6, "}],"vocab":{"785":"The","6722":" capital","315":" of","9625":" France","374":" is","12095":" Paris","7407":" located","279":" the","16":"1","11":",","220":" ","17":"2","18":"3","19":"4","20":"5","13":".","323":" and","2503":" ...","60353":" ...,","576":" The","15920":" Which","3555":" What","21":"6","7042":" population","1372":" number","92":"}","60":"]"},"versions":{"vllm":"0.34.0+empty","vllm-ascend":"0.34.0rc1","torch":"2.10.0+cpu","torch-npu":"2.10.0.post7"},"sources":{"schedule":["vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py",169],"update_from_output":["vllm/vllm/v1/core/sched/scheduler.py",2301],"prepare_inputs":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",1256],"prepare_attn":["vllm/vllm/v1/worker/gpu/model_runner.py",1665],"sample":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",1300],"execute_model":["vllm-ascend/vllm_ascend/worker/v2/model_runner.py",785],"sampler":["vllm/vllm/v1/worker/gpu/sample/sampler.py",131]},"model":"Qwen3-0.6B","block_size":128,"scheduler":"BalanceScheduler","runner":"NPUModelRunner","async_scheduling":false},"batch":{"mode":"batch","model":"Qwen3-0.6B","runner":"NPUModelRunner","scheduler":"BalanceScheduler","steps":[{"plan":{"request-0":5,"request-1":123},"before":{"request-0":0,"request-1":0,"request-2":0},"held":{"request-0":5,"request-1":123},"drafts":{},"emitted":{"request-0":[12095],"request-1":[]},"after":{"request-0":5,"request-1":123,"request-2":0}},{"plan":{"request-0":1,"request-1":127},"before":{"request-0":5,"request-1":123,"request-2":0},"held":{"request-0":6,"request-1":250},"drafts":{},"emitted":{"request-0":[13],"request-1":[]},"after":{"request-0":6,"request-1":250,"request-2":0}},{"plan":{"request-0":1,"request-1":35,"request-2":5},"before":{"request-0":6,"request-1":250,"request-2":0},"held":{"request-0":7,"request-1":285,"request-2":5},"drafts":{},"emitted":{"request-0":[576],"request-2":[21718],"request-1":[785]},"after":{"request-0":7,"request-1":285,"request-2":5}},{"plan":{"request-0":1,"request-1":1,"request-2":1},"before":{"request-0":7,"request-1":285,"request-2":5},"held":{"request-0":8,"request-1":286,"request-2":6},"drafts":{},"emitted":{"request-0":[6722],"request-1":[6722],"request-2":[13]},"after":{"request-0":8,"request-1":286,"request-2":6}},{"plan":{"request-0":1,"request-1":1,"request-2":1},"before":{"request-0":8,"request-1":286,"request-2":6},"held":{"request-0":9,"request-1":287,"request-2":7},"drafts":{},"emitted":{"request-0":[315],"request-1":[315],"request-2":[576]},"after":{"request-1":287,"request-2":7}},{"plan":{"request-1":1,"request-2":1},"before":{"request-1":287,"request-2":7},"held":{"request-1":288,"request-2":8},"drafts":{},"emitted":{"request-1":[9625],"request-2":[6722]},"after":{"request-1":288,"request-2":8}},{"plan":{"request-1":1,"request-2":1},"before":{"request-1":288,"request-2":8},"held":{"request-1":289,"request-2":9},"drafts":{},"emitted":{"request-1":[374],"request-2":[315]},"after":{}}],"budget":128,"results":[{"prompt":"The capital of France is","ids":[785,6722,315,9625,374],"outputs":[12095,13,576,6722,315],"text":" Paris. The capital of"},{"prompt":null,"ids":[785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374,785,6722,315,9625,374],"outputs":[785,6722,315,9625,374],"text":"The capital of France is"},{"prompt":"The capital of Italy is","ids":[785,6722,315,15344,374],"outputs":[21718,13,576,6722,315],"text":" Rome. The capital of"}]},"attention":{"tokens":[785,6722,315,9625,374],"output":[12095],"shapes":[[5,2048],[5,1024],[5,1024]],"weights":[[[1.0,0.0,0.0,0.0,0.0],[0.8719466328620911,0.12805336713790894,0.0,0.0,0.0],[0.38571804761886597,0.0007998122600838542,0.6134821772575378,0.0,0.0],[0.6334422826766968,0.03887632489204407,0.30977651476860046,0.01790485717356205,0.0],[0.45495522022247314,0.006009060889482498,0.3606354892253876,0.005301490891724825,0.17309866845607758]],[[1.0,0.0,0.0,0.0,0.0],[1.1322469617880415e-05,0.9999886751174927,0.0,0.0,0.0],[0.016642669215798378,0.7509075999259949,0.23244979977607727,0.0,0.0],[1.0696913705032784e-05,0.00024492264492437243,3.095750435022637e-05,0.9997133612632751,0.0],[0.13148221373558044,0.00027442039572633803,0.6121635437011719,0.004072587005794048,0.25200721621513367]],[[1.0,0.0,0.0,0.0,0.0],[0.6969889402389526,0.30301108956336975,0.0,0.0,0.0],[0.13704393804073334,0.7896478772163391,0.07330817729234695,0.0,0.0],[0.0022901061456650496,0.12686416506767273,0.5551809668540955,0.31566476821899414,0.0],[0.00012244685785844922,0.002824214519932866,0.2618391215801239,0.49382877349853516,0.24138550460338593]],[[1.0,0.0,0.0,0.0,0.0],[0.0224619098007679,0.9775380492210388,0.0,0.0,0.0],[4.675110540119931e-05,0.027475841343402863,0.9724774360656738,0.0,0.0],[1.5425182198214316e-07,0.00013034569565206766,0.007148372009396553,0.9927211403846741,0.0],[9.924689958751287e-10,2.757900006145064e-07,3.639598799054511e-05,0.01566389761865139,0.9842994213104248]],[[1.0,0.0,0.0,0.0,0.0],[0.9567563533782959,0.04324360936880112,0.0,0.0,0.0],[0.17345115542411804,0.14026784896850586,0.6862809658050537,0.0,0.0],[0.5512093901634216,0.05669591203331947,0.38918110728263855,0.002913628937676549,0.0],[0.3933054804801941,0.0006035409169271588,0.13959529995918274,0.0023629851639270782,0.46413275599479675]],[[1.0,0.0,0.0,0.0,0.0],[0.001694700913503766,0.9983053207397461,0.0,0.0,0.0],[0.009699962101876736,0.9457288384437561,0.04457123205065727,0.0,0.0],[2.7871319616679102e-05,0.0002893589553423226,9.393169602844864e-05,0.9995889067649841,0.0],[0.07166962325572968,0.0012808770406991243,0.04909021779894829,0.0020817567128688097,0.8758775591850281]],[[1.0,0.0,0.0,0.0,0.0],[0.6918497085571289,0.3081502914428711,0.0,0.0,0.0],[0.35726356506347656,0.09765533357858658,0.5450811982154846,0.0,0.0],[0.5613417625427246,0.05554903298616409,0.3628353178501129,0.020273959264159203,0.0],[0.19529439508914948,0.054309964179992676,0.10400047153234482,0.12795864045619965,0.5184365510940552]],[[1.0,0.0,0.0,0.0,0.0],[0.0004968143184669316,0.9995031356811523,0.0,0.0,0.0],[0.0030680974014103413,0.16023549437522888,0.836696445941925,0.0,0.0],[5.61279448447749e-05,0.0005123227019794285,6.526646029669791e-05,0.9993663430213928,0.0],[1.2266606972843874e-05,1.6732782341932761e-06,6.525005574076204e-06,4.088447553840524e-07,0.9999791383743286]],[[1.0,0.0,0.0,0.0,0.0],[0.9401535987854004,0.059846341609954834,0.0,0.0,0.0],[0.7592516541481018,0.030243903398513794,0.2105044573545456,0.0,0.0],[0.47642913460731506,0.1290869414806366,0.2793382704257965,0.11514559388160706,0.0],[0.6423785090446472,0.020741937682032585,0.2167418748140335,0.009247365407645702,0.11089036613702774]],[[1.0,0.0,0.0,0.0,0.0],[0.0005477922386489809,0.9994521737098694,0.0,0.0,0.0],[0.005222800653427839,0.9184055328369141,0.07637160271406174,0.0,0.0],[8.693142262927722e-06,7.204765097412746e-06,0.0016563227400183678,0.9983276724815369,0.0],[0.06038086116313934,0.0017963891150429845,0.2865326702594757,0.009289193898439407,0.6420007944107056]],[[1.0,0.0,0.0,0.0,0.0],[0.6637874841690063,0.33621248602867126,0.0,0.0,0.0],[0.6265770196914673,0.28896233439445496,0.08446069806814194,0.0,0.0],[0.10484129935503006,0.6511330604553223,0.0526704266667366,0.19135518372058868,0.0],[0.37210869789123535,0.09136970341205597,0.2391505241394043,0.17637182772159576,0.12099925428628922]],[[1.0,0.0,0.0,0.0,0.0],[0.4957505166530609,0.5042494535446167,0.0,0.0,0.0],[0.17385326325893402,0.15412861108779907,0.6720181107521057,0.0,0.0],[0.33264413475990295,0.21293528378009796,0.23775134980678558,0.2166692316532135,0.0],[0.12456697225570679,0.09070039540529251,0.1705547273159027,0.054964326322078705,0.5592135787010193]],[[1.0,0.0,0.0,0.0,0.0],[0.00035663353628478944,0.9996433258056641,0.0,0.0,0.0],[0.38742589950561523,0.017143089324235916,0.5954310297966003,0.0,0.0],[2.822206681685202e-07,3.211752530596357e-10,2.864870793928276e-07,0.9999994039535522,0.0],[0.11744019389152527,0.0003033522516489029,0.50640869140625,0.009221683256328106,0.36662614345550537]],[[1.0,0.0,0.0,0.0,0.0],[0.982835054397583,0.01716502569615841,0.0,0.0,0.0],[0.6259721517562866,0.030312499031424522,0.3437153398990631,0.0,0.0],[0.7629062533378601,0.03897987678647041,0.19546200335025787,0.0026518816594034433,0.0],[0.7419416308403015,6.452668230849667e-07,0.14141377806663513,0.0009570195688866079,0.11568695306777954]],[[1.0,0.0,0.0,0.0,0.0],[0.000594854005612433,0.9994051456451416,0.0,0.0,0.0],[0.007060174830257893,0.9460018277168274,0.04693799465894699,0.0,0.0],[1.5427714970428497e-05,0.00485534081235528,5.438573862193152e-05,0.9950748085975647,0.0],[0.5815266370773315,0.0019245966104790568,0.31187671422958374,0.007167771924287081,0.09750433266162872]],[[1.0,0.0,0.0,0.0,0.0],[0.008569789119064808,0.9914302229881287,0.0,0.0,0.0],[0.21579673886299133,0.013639761134982109,0.770563542842865,0.0,0.0],[0.0006637248443439603,0.005743665620684624,0.000777550449129194,0.9928150177001953,0.0],[0.12842541933059692,0.004383567720651627,0.5173913240432739,0.02791675738990307,0.32188302278518677]]],"error":{"mae":7.923655357444659e-05,"peak":0.002343475818634033,"relative_l2":0.001288500614464283}},"quant":{"input":[5,1024],"weight":[4096,1024],"dtype":"torch.bfloat16","scale":[0.015440452843904495,0.018577756360173225,0.01833169348537922,0.020915353670716286,0.016117125749588013],"baseline":{"mae":0.0002645906643010676,"peak":0.01209259033203125,"relative_l2":0.0016203366685658693},"w8":{"mae":0.0040496112778782845,"peak":0.0359954833984375,"relative_l2":0.01555082481354475},"w4":{"mae":0.024246932938694954,"peak":0.33339977264404297,"relative_l2":0.09408727288246155},"k8":{"mae":0.36705702543258667,"peak":1.650836706161499,"relative_l2":0.024070926010608673}},"profile":{"mode":"profile","model":"Qwen3-0.6B","runner":"NPUModelRunner","scheduler":"BalanceScheduler","steps":[],"samples":[[60.605571,53.272348,53.307288,53.452309,53.541649,53.509159],[60.46012,53.344639,53.404238,53.916581,53.593639,53.853491],[60.549311,53.392248,55.066386,54.594854,53.69357,54.138562],[61.167253,53.378839,53.508299,53.478889,53.80189,53.74003],[60.698631,53.572079,53.66144,53.614349,53.64569,54.051101]],"spans":[{"name":"schedule","start":0.893674,"end":1.042864},{"name":"prepare_inputs","start":4.063958,"end":5.356734},{"name":"prepare_attn","start":5.363904,"end":5.646745},{"name":"execute_model","start":1.060344,"end":60.709441},{"name":"sample_tokens","start":60.773881,"end":62.098287},{"name":"update_from_output","start":62.203458,"end":62.267498},{"name":"schedule","start":62.339548,"end":62.430579},{"name":"prepare_inputs","start":62.612839,"end":63.841725},{"name":"prepare_attn","start":63.847975,"end":64.132516},{"name":"execute_model","start":62.445119,"end":114.424251},{"name":"sample_tokens","start":114.489131,"end":115.788847},{"name":"update_from_output","start":115.887497,"end":115.932488},{"name":"schedule","start":115.987988,"end":116.077658},{"name":"prepare_inputs","start":116.256729,"end":117.493234},{"name":"prepare_attn","start":117.499495,"end":117.782806},{"name":"execute_model","start":116.091228,"end":168.03627},{"name":"sample_tokens","start":168.09848,"end":169.399896},{"name":"update_from_output","start":169.500857,"end":169.545697},{"name":"schedule","start":169.602037,"end":169.691778},{"name":"prepare_inputs","start":169.868168,"end":171.119894},{"name":"prepare_attn","start":171.126214,"end":171.408755},{"name":"execute_model","start":169.705228,"end":221.68552},{"name":"sample_tokens","start":221.74827,"end":223.062416},{"name":"update_from_output","start":223.141366,"end":223.185037},{"name":"schedule","start":223.241817,"end":223.331127},{"name":"prepare_inputs","start":223.510278,"end":224.748344},{"name":"prepare_attn","start":224.754744,"end":225.036875},{"name":"execute_model","start":223.345237,"end":275.43088},{"name":"sample_tokens","start":275.49834,"end":276.833846},{"name":"update_from_output","start":276.938837,"end":276.985337},{"name":"schedule","start":277.046807,"end":277.141878},{"name":"prepare_inputs","start":277.323538,"end":278.599684},{"name":"prepare_attn","start":278.605994,"end":278.891155},{"name":"execute_model","start":277.156068,"end":329.358531},{"name":"sample_tokens","start":329.423341,"end":330.758997},{"name":"update_from_output","start":330.859577,"end":330.953338}],"kernels":[{"name":"aclnnMatmul_MatMulCommon_MatMulV2","us":8361.683999999996,"calls":678},{"name":"aclnnFusedInferAttentionScoreV3_FusedInferAttentionScore_FusedInferAttentionScore","us":3578.9969999999994,"calls":168},{"name":"RmsNorm","us":2266.8040000000005,"calls":342},{"name":"AddRmsNormBias","us":624.7560000000004,"calls":336},{"name":"SwiGlu","us":522.8720000000001,"calls":168},{"name":"_triton_rope","us":465.35300000000007,"calls":168},{"name":"_categorical_sample_kernel","us":455.35,"calls":6},{"name":"aclnnScatterPaKvCache_ScatterPaKvCache_ScatterPaKvCache","us":279.9689999999999,"calls":168},{"name":"aclnnIndex_IndexAiCore_Index","us":144.66299999999998,"calls":18},{"name":"aclnnInplaceCopy_SliceAiCore_Slice","us":100.54100000000001,"calls":58},{"name":"aclnnContiguous_SliceAiCore_Slice","us":94.90100000000001,"calls":56},{"name":"_categorical_prepare_mass_kernel","us":47.182,"calls":6},{"name":"aclnnEmbedding_GatherV2AiCore_GatherV2","us":40.941,"calls":6},{"name":"aclnnArange_ArangeAiCore_Range","us":40.001,"calls":6},{"name":"aclnnIndex_IndexCheck_IndexCheck","us":37.521,"calls":18},{"name":"aclnnIndexSelect_GatherV3AiCore_GatherV3","us":32.260999999999996,"calls":12},{"name":"_compute_slot_mappings_kernel","us":21.32,"calls":6},{"name":"aclnnRepeat_TileAiCore_Tile","us":19.441000000000003,"calls":12},{"name":"aclnnInplaceFillScalar_FillAiCore_Fill","us":13.719999999999999,"calls":12},{"name":"_post_update_kernel","us":13.2,"calls":6},{"name":"_prepare_pos_seq_lens_kernel","us":10.7,"calls":6},{"name":"_gather_block_tables_kernel","us":10.180000000000001,"calls":6},{"name":"_get_num_sampled_and_rejected_kernel","us":10.1,"calls":6},{"name":"_combine_sampled_and_draft_tokens_kernel","us":7.4799999999999995,"calls":6},{"name":"aclnnInplaceZero_ZerosLikeAiCore_ZerosLike","us":7.421,"calls":6},{"name":"aclnnInplaceCopy_CastAiCore_Cast","us":6.18,"calls":6},{"name":"_apply_write_kernel","us":5.321,"calls":4},{"name":"_prepare_prefill_inputs_kernel","us":1.94,"calls":1}],"total_kernel_us":17220.798999999995},"mtp":{"mode":"mtp","model":"Qwen3.5-0.8B","runner":"NPUModelRunner","scheduler":"BalanceScheduler","steps":[{"plan":{"request-0":5},"before":{"request-0":0},"held":{"request-0":5},"drafts":{},"emitted":{"request-0":[11751]},"after":{"request-0":5}},{"plan":{"request-0":2},"before":{"request-0":5},"held":{"request-0":7},"drafts":{"request-0":[-1]},"emitted":{"request-0":[13,198]},"after":{"request-0":7}},{"plan":{"request-0":2},"before":{"request-0":7},"held":{"request-0":9},"drafts":{"request-0":[-1]},"emitted":{"request-0":[760,6511]},"after":{"request-0":9}},{"plan":{"request-0":2},"before":{"request-0":9},"held":{"request-0":11},"drafts":{"request-0":[-1]},"emitted":{"request-0":[314,9338]},"after":{"request-0":11}},{"plan":{"request-0":2},"before":{"request-0":11},"held":{"request-0":13},"drafts":{"request-0":[-1]},"emitted":{"request-0":[369,11751]},"after":{"request-0":13}},{"plan":{"request-0":2},"before":{"request-0":13},"held":{"request-0":15},"drafts":{"request-0":[-1]},"emitted":{"request-0":[13,198]},"after":{"request-0":15}},{"plan":{"request-0":2},"before":{"request-0":15},"held":{"request-0":17},"drafts":{"request-0":[-1]},"emitted":{"request-0":[760,6511]},"after":{"request-0":17}},{"plan":{"request-0":2},"before":{"request-0":17},"held":{"request-0":19},"drafts":{"request-0":[-1]},"emitted":{"request-0":[314,9338]},"after":{"request-0":19}},{"plan":{"request-0":2},"before":{"request-0":19},"held":{"request-0":21},"drafts":{"request-0":[-1]},"emitted":{"request-0":[369,11751]},"after":{"request-0":21}},{"plan":{"request-0":2},"before":{"request-0":21},"held":{"request-0":23},"drafts":{"request-0":[-1]},"emitted":{"request-0":[13,198]},"after":{"request-0":23}},{"plan":{"request-0":2},"before":{"request-0":23},"held":{"request-0":25},"drafts":{"request-0":[-1]},"emitted":{"request-0":[760,6511]},"after":{"request-0":25}},{"plan":{"request-0":2},"before":{"request-0":25},"held":{"request-0":27},"drafts":{"request-0":[-1]},"emitted":{"request-0":[314,9338]},"after":{"request-0":27}},{"plan":{"request-0":2},"before":{"request-0":27},"held":{"request-0":29},"drafts":{"request-0":[-1]},"emitted":{"request-0":[369,11751]},"after":{"request-0":29}},{"plan":{"request-0":2},"before":{"request-0":29},"held":{"request-0":31},"drafts":{"request-0":[-1]},"emitted":{"request-0":[13,198]},"after":{"request-0":31}},{"plan":{"request-0":2},"before":{"request-0":31},"held":{"request-0":33},"drafts":{"request-0":[-1]},"emitted":{"request-0":[760,6511]},"after":{"request-0":33}},{"plan":{"request-0":2},"before":{"request-0":33},"held":{"request-0":35},"drafts":{"request-0":[-1]},"emitted":{"request-0":[314,9338]},"after":{"request-0":35}},{"plan":{"request-0":2},"before":{"request-0":35},"held":{"request-0":37},"drafts":{"request-0":[-1]},"emitted":{"request-0":[369]},"after":{}}],"results":[{"prompt":"The capital of France is","ids":[760,6511,314,9338,369],"outputs":[11751,13,198,760,6511,314,9338,369,11751,13,198,760,6511,314,9338,369,11751,13,198,760,6511,314,9338,369,11751,13,198,760,6511,314,9338,369],"text":" Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is"}],"proposer":"AscendMTPSpeculator","vocab":{"198":"\n","11751":" Paris","9338":" France","13":".","6511":" capital","369":" is","760":"The","314":" of"}},"reference":{"mode":"reference","model":"Qwen3.5-0.8B","runner":"NPUModelRunner","scheduler":"BalanceScheduler","steps":[{"plan":{"request-0":5},"before":{"request-0":0},"held":{"request-0":5},"drafts":{},"emitted":{"request-0":[11751]},"after":{"request-0":5}},{"plan":{"request-0":1},"before":{"request-0":5},"held":{"request-0":6},"drafts":{},"emitted":{"request-0":[13]},"after":{"request-0":6}},{"plan":{"request-0":1},"before":{"request-0":6},"held":{"request-0":7},"drafts":{},"emitted":{"request-0":[198]},"after":{"request-0":7}},{"plan":{"request-0":1},"before":{"request-0":7},"held":{"request-0":8},"drafts":{},"emitted":{"request-0":[760]},"after":{"request-0":8}},{"plan":{"request-0":1},"before":{"request-0":8},"held":{"request-0":9},"drafts":{},"emitted":{"request-0":[6511]},"after":{"request-0":9}},{"plan":{"request-0":1},"before":{"request-0":9},"held":{"request-0":10},"drafts":{},"emitted":{"request-0":[314]},"after":{"request-0":10}},{"plan":{"request-0":1},"before":{"request-0":10},"held":{"request-0":11},"drafts":{},"emitted":{"request-0":[9338]},"after":{"request-0":11}},{"plan":{"request-0":1},"before":{"request-0":11},"held":{"request-0":12},"drafts":{},"emitted":{"request-0":[369]},"after":{"request-0":12}},{"plan":{"request-0":1},"before":{"request-0":12},"held":{"request-0":13},"drafts":{},"emitted":{"request-0":[11751]},"after":{"request-0":13}},{"plan":{"request-0":1},"before":{"request-0":13},"held":{"request-0":14},"drafts":{},"emitted":{"request-0":[13]},"after":{"request-0":14}},{"plan":{"request-0":1},"before":{"request-0":14},"held":{"request-0":15},"drafts":{},"emitted":{"request-0":[198]},"after":{"request-0":15}},{"plan":{"request-0":1},"before":{"request-0":15},"held":{"request-0":16},"drafts":{},"emitted":{"request-0":[760]},"after":{"request-0":16}},{"plan":{"request-0":1},"before":{"request-0":16},"held":{"request-0":17},"drafts":{},"emitted":{"request-0":[6511]},"after":{"request-0":17}},{"plan":{"request-0":1},"before":{"request-0":17},"held":{"request-0":18},"drafts":{},"emitted":{"request-0":[314]},"after":{"request-0":18}},{"plan":{"request-0":1},"before":{"request-0":18},"held":{"request-0":19},"drafts":{},"emitted":{"request-0":[9338]},"after":{"request-0":19}},{"plan":{"request-0":1},"before":{"request-0":19},"held":{"request-0":20},"drafts":{},"emitted":{"request-0":[369]},"after":{"request-0":20}},{"plan":{"request-0":1},"before":{"request-0":20},"held":{"request-0":21},"drafts":{},"emitted":{"request-0":[11751]},"after":{"request-0":21}},{"plan":{"request-0":1},"before":{"request-0":21},"held":{"request-0":22},"drafts":{},"emitted":{"request-0":[13]},"after":{"request-0":22}},{"plan":{"request-0":1},"before":{"request-0":22},"held":{"request-0":23},"drafts":{},"emitted":{"request-0":[198]},"after":{"request-0":23}},{"plan":{"request-0":1},"before":{"request-0":23},"held":{"request-0":24},"drafts":{},"emitted":{"request-0":[760]},"after":{"request-0":24}},{"plan":{"request-0":1},"before":{"request-0":24},"held":{"request-0":25},"drafts":{},"emitted":{"request-0":[6511]},"after":{"request-0":25}},{"plan":{"request-0":1},"before":{"request-0":25},"held":{"request-0":26},"drafts":{},"emitted":{"request-0":[314]},"after":{"request-0":26}},{"plan":{"request-0":1},"before":{"request-0":26},"held":{"request-0":27},"drafts":{},"emitted":{"request-0":[9338]},"after":{"request-0":27}},{"plan":{"request-0":1},"before":{"request-0":27},"held":{"request-0":28},"drafts":{},"emitted":{"request-0":[369]},"after":{"request-0":28}},{"plan":{"request-0":1},"before":{"request-0":28},"held":{"request-0":29},"drafts":{},"emitted":{"request-0":[11751]},"after":{"request-0":29}},{"plan":{"request-0":1},"before":{"request-0":29},"held":{"request-0":30},"drafts":{},"emitted":{"request-0":[13]},"after":{"request-0":30}},{"plan":{"request-0":1},"before":{"request-0":30},"held":{"request-0":31},"drafts":{},"emitted":{"request-0":[198]},"after":{"request-0":31}},{"plan":{"request-0":1},"before":{"request-0":31},"held":{"request-0":32},"drafts":{},"emitted":{"request-0":[760]},"after":{"request-0":32}},{"plan":{"request-0":1},"before":{"request-0":32},"held":{"request-0":33},"drafts":{},"emitted":{"request-0":[6511]},"after":{"request-0":33}},{"plan":{"request-0":1},"before":{"request-0":33},"held":{"request-0":34},"drafts":{},"emitted":{"request-0":[314]},"after":{"request-0":34}},{"plan":{"request-0":1},"before":{"request-0":34},"held":{"request-0":35},"drafts":{},"emitted":{"request-0":[9338]},"after":{"request-0":35}},{"plan":{"request-0":1},"before":{"request-0":35},"held":{"request-0":36},"drafts":{},"emitted":{"request-0":[369]},"after":{}}],"results":[{"prompt":"The capital of France is","ids":[760,6511,314,9338,369],"outputs":[11751,13,198,760,6511,314,9338,369,11751,13,198,760,6511,314,9338,369,11751,13,198,760,6511,314,9338,369,11751,13,198,760,6511,314,9338,369],"text":" Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is"}],"vocab":{"198":"\n","11751":" Paris","9338":" France","13":".","6511":" capital","369":" is","760":"The","314":" of"}},"mtp_story":{"mode":"mtp","model":"Qwen3.5-0.8B","runner":"NPUModelRunner","scheduler":"BalanceScheduler","steps":[{"plan":{"request-0":17},"before":{"request-0":0},"held":{"request-0":17},"drafts":{},"worker_ids":[623,264,10849,31925,7495,2981,11,264,8598,24946,8660,264,13280,21664,3618,321,1669],"rejected":0,"count":1,"emitted":{"request-0":[264]},"after":{"request-0":17}},{"plan":{"request-0":2},"before":{"request-0":17},"held":{"request-0":19},"drafts":{"request-0":[-1]},"worker_ids":[264,2526],"rejected":0,"count":2,"emitted":{"request-0":[2526,21664]},"after":{"request-0":19}},{"plan":{"request-0":2},"before":{"request-0":19},"held":{"request-0":21},"drafts":{"request-0":[-1]},"worker_ids":[21664,3618],"rejected":0,"count":2,"emitted":{"request-0":[3618,4613]},"after":{"request-0":21}},{"plan":{"request-0":2},"before":{"request-0":21},"held":{"request-0":23},"drafts":{"request-0":[-1]},"worker_ids":[4613,13],"rejected":0,"count":2,"emitted":{"request-0":[13,1216]},"after":{"request-0":23}},{"plan":{"request-0":2},"before":{"request-0":23},"held":{"request-0":25},"drafts":{"request-0":[-1]},"worker_ids":[1216,4439],"rejected":1,"count":1,"emitted":{"request-0":[8660]},"after":{"request-0":24}},{"plan":{"request-0":2},"before":{"request-0":24},"held":{"request-0":26},"drafts":{"request-0":[-1]},"worker_ids":[8660,264],"rejected":1,"count":1,"emitted":{"request-0":[279]},"after":{"request-0":25}},{"plan":{"request-0":2},"before":{"request-0":25},"held":{"request-0":27},"drafts":{"request-0":[-1]},"worker_ids":[279,3618],"rejected":1,"count":1,"emitted":{"request-0":[2526]},"after":{"request-0":26}},{"plan":{"request-0":2},"before":{"request-0":26},"held":{"request-0":28},"drafts":{"request-0":[-1]},"worker_ids":[2526,21664],"rejected":0,"count":2,"emitted":{"request-0":[21664,3618]},"after":{"request-0":28}},{"plan":{"request-0":2},"before":{"request-0":28},"held":{"request-0":30},"drafts":{"request-0":[-1]},"worker_ids":[3618,321],"rejected":0,"count":2,"emitted":{"request-0":[321,1669]},"after":{"request-0":30}},{"plan":{"request-0":2},"before":{"request-0":30},"held":{"request-0":32},"drafts":{"request-0":[-1]},"worker_ids":[1669,264],"rejected":0,"count":2,"emitted":{"request-0":[264,2526]},"after":{"request-0":32}},{"plan":{"request-0":2},"before":{"request-0":32},"held":{"request-0":34},"drafts":{"request-0":[-1]},"worker_ids":[2526,21664],"rejected":0,"count":2,"emitted":{"request-0":[21664,3618]},"after":{"request-0":34}},{"plan":{"request-0":2},"before":{"request-0":34},"held":{"request-0":36},"drafts":{"request-0":[-1]},"worker_ids":[3618,4613],"rejected":0,"count":2,"emitted":{"request-0":[4613,13]},"after":{"request-0":36}},{"plan":{"request-0":2},"before":{"request-0":36},"held":{"request-0":38},"drafts":{"request-0":[-1]},"worker_ids":[13,1216],"rejected":0,"count":2,"emitted":{"request-0":[1216,8660]},"after":{"request-0":38}},{"plan":{"request-0":2},"before":{"request-0":38},"held":{"request-0":40},"drafts":{"request-0":[-1]},"worker_ids":[8660,279],"rejected":0,"count":2,"emitted":{"request-0":[279,2526]},"after":{"request-0":40}},{"plan":{"request-0":2},"before":{"request-0":40},"held":{"request-0":42},"drafts":{"request-0":[-1]},"worker_ids":[2526,21664],"rejected":0,"count":2,"emitted":{"request-0":[21664,3618]},"after":{"request-0":42}},{"plan":{"request-0":2},"before":{"request-0":42},"held":{"request-0":44},"drafts":{"request-0":[-1]},"worker_ids":[3618,321],"rejected":0,"count":2,"emitted":{"request-0":[321,1669]},"after":{"request-0":44}},{"plan":{"request-0":2},"before":{"request-0":44},"held":{"request-0":46},"drafts":{"request-0":[-1]},"worker_ids":[1669,264],"rejected":0,"count":2,"emitted":{"request-0":[264,2526]},"after":{"request-0":46}},{"plan":{"request-0":2},"before":{"request-0":46},"held":{"request-0":48},"drafts":{"request-0":[-1]},"worker_ids":[2526,21664],"rejected":0,"count":2,"emitted":{"request-0":[21664,3618]},"after":{}}],"results":[{"prompt":"In a rain-soaked market, a clockmaker opened a tiny wooden box and found","ids":[623,264,10849,31925,7495,2981,11,264,8598,24946,8660,264,13280,21664,3618,321,1669],"outputs":[264,2526,21664,3618,4613,13,1216,8660,279,2526,21664,3618,321,1669,264,2526,21664,3618,4613,13,1216,8660,279,2526,21664,3618,321,1669,264,2526,21664,3618],"text":" a small wooden box inside. He opened the small wooden box and found a small wooden box inside. He opened the small wooden box and found a small wooden box"}],"proposer":"AscendMTPSpeculator","vocab":{"4613":" inside","1669":" found","264":" a","11":",","13":".","8598":" clock","279":" the","21664":" wooden","3618":" box","2981":" market","31925":"-so","1216":" He","321":" and","7495":"aked","8660":" opened","4439":" asked","2526":" small","13280":" tiny","10849":" rain","623":"In","24946":"maker"}},"reference_story":{"mode":"reference","model":"Qwen3.5-0.8B","runner":"NPUModelRunner","scheduler":"BalanceScheduler","steps":[{"plan":{"request-0":17},"before":{"request-0":0},"held":{"request-0":17},"drafts":{},"worker_ids":[623,264,10849,31925,7495,2981,11,264,8598,24946,8660,264,13280,21664,3618,321,1669],"rejected":0,"count":1,"emitted":{"request-0":[264]},"after":{"request-0":17}},{"plan":{"request-0":1},"before":{"request-0":17},"held":{"request-0":18},"drafts":{},"worker_ids":[264],"rejected":0,"count":1,"emitted":{"request-0":[2526]},"after":{"request-0":18}},{"plan":{"request-0":1},"before":{"request-0":18},"held":{"request-0":19},"drafts":{},"worker_ids":[2526],"rejected":0,"count":1,"emitted":{"request-0":[21664]},"after":{"request-0":19}},{"plan":{"request-0":1},"before":{"request-0":19},"held":{"request-0":20},"drafts":{},"worker_ids":[21664],"rejected":0,"count":1,"emitted":{"request-0":[3618]},"after":{"request-0":20}},{"plan":{"request-0":1},"before":{"request-0":20},"held":{"request-0":21},"drafts":{},"worker_ids":[3618],"rejected":0,"count":1,"emitted":{"request-0":[4613]},"after":{"request-0":21}},{"plan":{"request-0":1},"before":{"request-0":21},"held":{"request-0":22},"drafts":{},"worker_ids":[4613],"rejected":0,"count":1,"emitted":{"request-0":[13]},"after":{"request-0":22}},{"plan":{"request-0":1},"before":{"request-0":22},"held":{"request-0":23},"drafts":{},"worker_ids":[13],"rejected":0,"count":1,"emitted":{"request-0":[1216]},"after":{"request-0":23}},{"plan":{"request-0":1},"before":{"request-0":23},"held":{"request-0":24},"drafts":{},"worker_ids":[1216],"rejected":0,"count":1,"emitted":{"request-0":[8660]},"after":{"request-0":24}},{"plan":{"request-0":1},"before":{"request-0":24},"held":{"request-0":25},"drafts":{},"worker_ids":[8660],"rejected":0,"count":1,"emitted":{"request-0":[279]},"after":{"request-0":25}},{"plan":{"request-0":1},"before":{"request-0":25},"held":{"request-0":26},"drafts":{},"worker_ids":[279],"rejected":0,"count":1,"emitted":{"request-0":[2526]},"after":{"request-0":26}},{"plan":{"request-0":1},"before":{"request-0":26},"held":{"request-0":27},"drafts":{},"worker_ids":[2526],"rejected":0,"count":1,"emitted":{"request-0":[21664]},"after":{"request-0":27}},{"plan":{"request-0":1},"before":{"request-0":27},"held":{"request-0":28},"drafts":{},"worker_ids":[21664],"rejected":0,"count":1,"emitted":{"request-0":[3618]},"after":{"request-0":28}},{"plan":{"request-0":1},"before":{"request-0":28},"held":{"request-0":29},"drafts":{},"worker_ids":[3618],"rejected":0,"count":1,"emitted":{"request-0":[321]},"after":{"request-0":29}},{"plan":{"request-0":1},"before":{"request-0":29},"held":{"request-0":30},"drafts":{},"worker_ids":[321],"rejected":0,"count":1,"emitted":{"request-0":[1669]},"after":{"request-0":30}},{"plan":{"request-0":1},"before":{"request-0":30},"held":{"request-0":31},"drafts":{},"worker_ids":[1669],"rejected":0,"count":1,"emitted":{"request-0":[264]},"after":{"request-0":31}},{"plan":{"request-0":1},"before":{"request-0":31},"held":{"request-0":32},"drafts":{},"worker_ids":[264],"rejected":0,"count":1,"emitted":{"request-0":[2526]},"after":{"request-0":32}},{"plan":{"request-0":1},"before":{"request-0":32},"held":{"request-0":33},"drafts":{},"worker_ids":[2526],"rejected":0,"count":1,"emitted":{"request-0":[21664]},"after":{"request-0":33}},{"plan":{"request-0":1},"before":{"request-0":33},"held":{"request-0":34},"drafts":{},"worker_ids":[21664],"rejected":0,"count":1,"emitted":{"request-0":[3618]},"after":{"request-0":34}},{"plan":{"request-0":1},"before":{"request-0":34},"held":{"request-0":35},"drafts":{},"worker_ids":[3618],"rejected":0,"count":1,"emitted":{"request-0":[4613]},"after":{"request-0":35}},{"plan":{"request-0":1},"before":{"request-0":35},"held":{"request-0":36},"drafts":{},"worker_ids":[4613],"rejected":0,"count":1,"emitted":{"request-0":[13]},"after":{"request-0":36}},{"plan":{"request-0":1},"before":{"request-0":36},"held":{"request-0":37},"drafts":{},"worker_ids":[13],"rejected":0,"count":1,"emitted":{"request-0":[1216]},"after":{"request-0":37}},{"plan":{"request-0":1},"before":{"request-0":37},"held":{"request-0":38},"drafts":{},"worker_ids":[1216],"rejected":0,"count":1,"emitted":{"request-0":[8660]},"after":{"request-0":38}},{"plan":{"request-0":1},"before":{"request-0":38},"held":{"request-0":39},"drafts":{},"worker_ids":[8660],"rejected":0,"count":1,"emitted":{"request-0":[279]},"after":{"request-0":39}},{"plan":{"request-0":1},"before":{"request-0":39},"held":{"request-0":40},"drafts":{},"worker_ids":[279],"rejected":0,"count":1,"emitted":{"request-0":[2526]},"after":{"request-0":40}},{"plan":{"request-0":1},"before":{"request-0":40},"held":{"request-0":41},"drafts":{},"worker_ids":[2526],"rejected":0,"count":1,"emitted":{"request-0":[21664]},"after":{"request-0":41}},{"plan":{"request-0":1},"before":{"request-0":41},"held":{"request-0":42},"drafts":{},"worker_ids":[21664],"rejected":0,"count":1,"emitted":{"request-0":[3618]},"after":{"request-0":42}},{"plan":{"request-0":1},"before":{"request-0":42},"held":{"request-0":43},"drafts":{},"worker_ids":[3618],"rejected":0,"count":1,"emitted":{"request-0":[321]},"after":{"request-0":43}},{"plan":{"request-0":1},"before":{"request-0":43},"held":{"request-0":44},"drafts":{},"worker_ids":[321],"rejected":0,"count":1,"emitted":{"request-0":[1669]},"after":{"request-0":44}},{"plan":{"request-0":1},"before":{"request-0":44},"held":{"request-0":45},"drafts":{},"worker_ids":[1669],"rejected":0,"count":1,"emitted":{"request-0":[264]},"after":{"request-0":45}},{"plan":{"request-0":1},"before":{"request-0":45},"held":{"request-0":46},"drafts":{},"worker_ids":[264],"rejected":0,"count":1,"emitted":{"request-0":[2526]},"after":{"request-0":46}},{"plan":{"request-0":1},"before":{"request-0":46},"held":{"request-0":47},"drafts":{},"worker_ids":[2526],"rejected":0,"count":1,"emitted":{"request-0":[21664]},"after":{"request-0":47}},{"plan":{"request-0":1},"before":{"request-0":47},"held":{"request-0":48},"drafts":{},"worker_ids":[21664],"rejected":0,"count":1,"emitted":{"request-0":[3618]},"after":{}}],"results":[{"prompt":"In a rain-soaked market, a clockmaker opened a tiny wooden box and found","ids":[623,264,10849,31925,7495,2981,11,264,8598,24946,8660,264,13280,21664,3618,321,1669],"outputs":[264,2526,21664,3618,4613,13,1216,8660,279,2526,21664,3618,321,1669,264,2526,21664,3618,4613,13,1216,8660,279,2526,21664,3618,321,1669,264,2526,21664,3618],"text":" a small wooden box inside. He opened the small wooden box and found a small wooden box inside. He opened the small wooden box and found a small wooden box"}],"vocab":{"4613":" inside","1669":" found","264":" a","11":",","13":".","8598":" clock","279":" the","21664":" wooden","3618":" box","2981":" market","31925":"-so","1216":" He","321":" and","7495":"aked","8660":" opened","2526":" small","13280":" tiny","10849":" rain","623":"In","24946":"maker"}},"tp2":{"ranks":[{"rank":0,"heads":8,"kv_heads":4,"head_dim":128,"qkv":[2048,1024],"output":[1024,1024]},{"rank":1,"heads":8,"kv_heads":4,"head_dim":128,"qkv":[2048,1024],"output":[1024,1024]}],"outputs":[[12095,13,576,6722],[220,21,11,220]]}}</script>
+<script>
+const data=JSON.parse(document.getElementById('records').textContent);
+const screenEl=document.getElementById('screen');
+const nav=document.getElementById('nav');
+const titles=['推理回放','调度与异步','注意力与图','投机解码','量化','并行策略','性能与 UCM'];
+const sections=[[],['分块预填','异步调度'],['Attention','ACLGraph'],['MTP 验证','三个草稿推演'],['首层投影','手算 W8A8'],[],['引擎耗时','NPU 算子','UCM 案例']];
+const state={tab:0,step:1,mode:'async',accept:1,tp:2,parallel:0,activation:0,row:0,temp:1,p:1};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const word=(d,id)=>esc(d.vocab[id]).replaceAll(' ','␣');
+const nameOf=(d,id)=>Object.keys(d.steps[0].plan).includes(id)?'A':'B';
+const marker=(a,t)=>'<span class="letter '+a+'">'+t+'</span>';
+const fmt=a=>'['+a.join(', ')+']';
+const intro=(title,body,tag='实测')=>'<div class="intro"><div class="around"><h2>'+title+'</h2><span class="tag '+(tag.includes('推演')?'sim':'')+'">'+tag+'</span></div><p>'+body+'</p></div>';
+const panel=body=>'<section class="panel gap">'+body+'</section>';
+const table=(heads,rows,selected=-1)=>'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(selected===i?'active':'')+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const buttons=(key,choices,css='choices')=>'<div class="'+css+'">'+choices.map(([v,t])=>'<button type="button" data-key="'+key+'" data-value="'+v+'" aria-pressed="'+(state[key]===v)+'">'+t+'</button>').join('')+'</div>';
+const source=(path,fn)=>{
+  const [repo,...parts]=path.split('/');
+  const revision=repo==='vllm'?'62d4bc3c7e33b1b6c906e233e6af2d3506c482ca':'db3368679d978d8ee27b0e153c8a4787fc751bbc';
+  return '<a href="https://github.com/vllm-project/'+repo+'/blob/'+revision+'/'+parts.join('/')+'" target="_blank" rel="noopener">'+fn+'</a>';
+}
+const scheduler='vllm/vllm/v1/core/sched/scheduler.py';
+const runner='vllm-ascend/vllm_ascend/worker/v2/model_runner.py';
+const engine='vllm/vllm/v1/engine/core.py';
+const branch=(d,s)=>s.reqs.map((id,i)=>nameOf(d,id)+' '+(s.positions[s.starts[i]]===0?'预填':'解码')).join(' · ');
+const real=d=>d.steps.filter(s=>s.ids);
+const tip=t=>'<div class="tip">'+t+'</div>';
+const stepNav=d=>buttons('step',real(d).map((s,i)=>[i,'<span>STEP 0'+(i+1)+'</span>'+branch(d,s)]),'steps');
+
+function tokenGrid(d,s){
+  const narrow=matchMedia('(max-width:540px)').matches;
+  const fields=narrow?['行号','词元','ID','位置','槽位','采样']:['请求 / 行','token','input_ids','positions','KV slot','取 logits'];
+  const rows=s.ids.map((id,j)=>{
+    const i=s.starts.findIndex(end=>end>j)-1;
+    const a=nameOf(d,s.reqs[i]);
+    const selected=s.indices.includes(j);
+    const values=[a+' · '+j,word(d,id),id,s.positions[j],s.slots[j],selected?'✓ '+j:'·'];
+    return values.map((v,c)=>{
+      const cls=a+(selected?' rowend':'');
+      if(c===0)return '<button class="rowpick '+cls+(state.row===j?' chosen':'')+'" data-row="'+j+'" aria-label="选择请求 '+a+' 的第 '+j+' 行">'+v+'</button>';
+      return '<div class="'+cls+'" data-row="'+j+'">'+v+'</div>';
+    });
+  });
+  const keys=fields.map(f=>'<div class="k">'+f+'</div>');
+  const contents=narrow?keys.join('')+rows.flat().join(''):keys.map((key,j)=>key+rows.map(r=>r[j]).join('')).join('');
+  return '<div class="grid wide" style="--n:'+s.ids.length+'">'+contents+'</div>';
+}
+function inspectRow(d,s){
+  const j=state.row, i=s.starts.findIndex(end=>end>j)-1;
+  const a=nameOf(d,s.reqs[i]), pos=s.positions[j];
+  const sequence=d.results[a==='A'?0:1];
+  const visible=sequence.inputs.concat(sequence.outputs).slice(0,pos+1);
+  const tokens=visible.map(t=>'<span class="'+a+' mono">'+word(d,t)+'</span>').join('');
+  const use=s.indices.includes(j)?'这行用于预测 '+marker(a,word(d,s.sampled[i])):'这行提供上下文，跳过词表投影。';
+  return '<b>行 '+j+' · 请求 '+a+'</b>　可见 '+a+' 的位置 0–'+pos+'　·　KV 槽位 '+s.blocks[i]+' × '+d.block_size+' + '+pos+' = '+s.slots[j]+'<div class="tokens">'+tokens+'</div>'+use;
+}
+function layerView(s){
+  const n=s.ids.length;
+  return '<details><summary>展开一次前向 · 从 '+n+' 行到 '+s.indices.length+' 行，谁在做什么？</summary>'+
+    '<p>EngineCore 把 SchedulerOutput 交给 Executor。单卡 Worker 调用 NPUModelRunner，把当前批次行号映射到常驻请求槽，再准备位置、注意力参数和 KV 槽位。</p>'+
+    table(['阶段','逻辑形状','这一段做什么'],[
+      ['Embedding',n+' × 1024','每个 token ID 查到一行向量'],
+      ['Q / K / V',n+' × (16 / 8 / 8) × 128','Q、K 做旋转位置编码，K、V 写入本层的槽位'],
+      ['Attention',n+' × 2048','每两个 Q 头共享一组 KV 头。每行只读取同一请求允许看到的位置'],
+      ['输出投影与 MLP',n+' × 1024','输出投影恢复隐藏宽度，残差与前馈网络更新各行'],
+      ['28 层后取行',s.indices.length+' × 1024','归一化后取第 '+s.indices.join('、')+' 行，送入 LM Head'],
+      ['词表分数',s.logits.join(' × '),'每条请求得到一行候选分数，采样结果回到下一次迭代']
+    ])+'<small>层内逻辑形状由模型配置推导。实测边界包括 InputBatch、最终 hidden_states、logits 和采样结果。</small></details>';
+}
+function samples(d,s){
+  return '<div class="samples">'+s.reqs.map((id,i)=>{
+    const a=nameOf(d,id), picked=s.sampled[i],max=s.scores[i][0];
+    const rows=s.top[i].map((token,j)=>{
+      const score=s.scores[i][j];
+      return '<div class="score"><span>'+(token===picked?'✓':'')+'</span><b class="mono">'+word(d,token)+'</b><span class="mono">'+token+'</span><div class="track"><div class="fill" style="width:'+100*Math.exp(score-max)+'%"></div></div><span class="mono">'+score.toFixed(2)+'</span></div>';
+    }).join('');
+    return '<div style="--tone:var(--'+a.toLowerCase()+')">'+marker(a,a+' · 行 '+s.indices[i])+'　选中 <b>'+word(d,picked)+'</b> <small>#'+picked+'</small>'+rows+'</div>';
+  }).join('')+'</div>';
+}
+function samplingLab(d,s){
+  const scores=s.scores[0], ids=s.top[0];
+  const weights=scores.map((v,i)=>state.temp?Math.exp((v-scores[0])/state.temp):Number(i===0));
+  const sum=xs=>xs.reduce((a,b)=>a+b,0);
+  const prob=weights.map(w=>w/sum(weights));
+  const kept=prob.map((v,i)=>i===0||sum(prob.slice(0,i))<state.p?v:0);
+  const rows=ids.map((id,i)=>[word(d,id)+' #'+id,scores[i],(prob[i]*100).toFixed(2)+'%',(kept[i]/sum(kept)*100).toFixed(2)+'%']);
+  return '<details id="sampler-lab"><summary>如果不取最大值呢？用第一条请求的前三名试试温度和 top-p</summary>'+
+    '<p>教学推演 · 只保留这三名，等价于先限制 top-k=3。此处算出的概率只针对这个候选集，不更改实测续写。</p>'+
+    '<div class="around"><div>temperature'+buttons('temp',[0,0.2,1,2].map(t=>[t,t===0?'0 贪心':t]))+'</div><div>top-p'+buttons('p',[0.5,0.9,1].map(p=>[p,p]))+'</div></div>'+
+    table(['候选','原始分数','温度调整后','top-p 后'],rows)+
+    '<p>温度为 0 时直接取最大值。正温度下先把分数除以温度再做 softmax。top-p 从高到低保留累计概率达到阈值的最小集合，重新归一化再抽样。</p></details>';
+}
+function replay(){
+  const d=data.sync,steps=real(d),s=steps[state.step], next=steps[state.step+1];
+  const requests=s.reqs.map((id,i)=>{
+    const a=nameOf(d,id),n=s.plan[id],start=s.positions[s.starts[i]];
+    return marker(a,a+' · '+(start?'Decode':'Prefill')+' × '+n)+' <small>位置 '+start+(n>1?' – '+(start+n-1):'')+' · 块 '+s.blocks[i]+'</small>';
+  });
+  const back=s.reqs.map((id,i)=>{
+    const a=nameOf(d,id), token=s.sampled[i],continues=next?.reqs.includes(id);
+    return marker(a,a)+' <b>'+word(d,token)+'</b> '+(continues?'→ 下一步输入 #'+token:'→ 达到输出上限，结束');
+  });
+  const story=[
+    'A 的最后一个提示词已参与前向。用这一行的隐藏向量预测第一个新 token。这个新 token 的 KV 要到下一步才写入。',
+    'A 带着上一步的输出继续生成，B 刚入队。两条请求共用一次前向，位置各自计数，注意力通过各自的序列边界和块表隔开。',
+    '两条请求都进入 Decode。每条只送一个新 token，Attention 仍会读取各自的历史 KV。',
+    'A 达到 4 个输出的上限。最后采样的 token 会交给调用方，后面没有 A 的前向去补它的 KV。',
+    'B 独自完成最后一轮。对照 idx_mapping，看它在本轮排第几行，又使用哪个常驻请求槽。'
+  ];
+  const questions=['输入 5 个 token，为什么只生成一个？','第 2 步，为什么两条请求只跑一次前向？','两条请求各算一行，历史上下文去哪了？','A 的最后一个输出还会写入 KV 吗？','只剩 B，它的请求槽变了吗？'];
+  return intro(questions[state.step],'A　The capital of France is　　/　　B　1, 2, 3, 4, 5,　　·　每条最多输出 4 个 token，贪心采样。','A2 实测 · 同步 Eager')+
+    stepNav(d)+
+    '<div class="flow"><div><span>01 · Scheduler</span><b>'+s.reqs.length+' 个请求 · '+s.ids.length+' 行</b></div><i>→</i><div><span>02 · MRV2 前向</span><b>Hidden　'+s.hidden.join(' × ')+'</b></div><i>→</i><div><span>03 · LM Head</span><b>Logits　'+s.logits.join(' × ')+'</b></div><i>→</i><div><span>04 · Sampler</span><b>'+s.sampled.length+' 个新 token</b></div></div>'+
+    panel('<div class="around"><h3>调度计划 → 扁平 InputBatch</h3><div class="pair">'+requests.join('　')+'</div></div>'+
+      '<div>'+tokenGrid(d,s)+'<div class="around sub"><span>query_start_loc　<b>'+fmt(s.starts)+'</b>　 ·　 idx_mapping　<b>'+fmt(s.mapping)+'</b></span><span>下划线标出采样行　·　␣ 代表空格</span></div></div>'+
+      '<div class="sub">点击任意一行，查看它能读到的上下文</div><div id="inspect" class="readout" aria-live="polite">'+inspectRow(d,s)+'</div>'+
+      '<p>'+story[state.step]+'</p>'+layerView(s))+
+    panel('<div class="around"><h3>隐藏向量 → 词表分数 → 采样</h3><small>右侧为原始 logit · 条长按温度 1 下相对第一名的概率比示意</small></div>'+
+      samples(d,s)+'<div class="around tip">'+back.map(x=>'<div>'+x+'</div>').join('')+'</div>'+samplingLab(d,s))+
+    '<details class="panel"><summary>从 Connector 视角看这一步 · 为什么行号、位置和 KV 槽位不同？</summary>'+
+      '<p>行号是本轮拼接后的下标。positions 是请求内的绝对位置。每个请求有自己的 block table，这次每个块有 '+d.block_size+' 个位置，两条短请求都只用到自己的第一块。</p>'+
+      '<p>例如最后一行，物理槽位 = '+s.blocks.at(-1)+' × '+d.block_size+' + '+s.positions.at(-1)+' = '+s.slots.at(-1)+'。换了 batch 行号，历史 KV 仍由请求的块表定位。</p>'+
+      '<p>本例每条请求都到了可以采样的边界。对每段取末行，也就是 query_start_loc 中下一个边界减 1。未结束的分块预填不会向用户返回新 token。</p>'+
+      '<p>单层里，输入经 QKV 投影、RoPE、注意力、输出投影和 MLP 更新隐藏向量。28 层后做归一化，LM Head 只投影采样行。贪心取分数最高者，随机采样还会用温度、top-k、top-p 等改变候选分布。</p></details>'+
+    '<details class="panel"><summary>完整输出与源码入口</summary>'+d.results.map(o=>'<p>'+esc(o.prompt)+' → <b>'+esc(o.text)+'</b>　'+fmt(o.outputs)+'</p>').join('')+
+      '<p>'+source(engine,'EngineCore.step')+' → '+source('vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py','BalanceScheduler.schedule')+' → '+source(scheduler,'Scheduler.schedule')+' → '+source(runner,'NPUModelRunner.prepare_inputs')+' → '+source('vllm/vllm/v1/worker/gpu/model_runner.py','GPUModelRunner.sample')+' → '+source(scheduler,'update_from_output')+'</p></details>';
+}
+function overlap(){
+  const d=data[state.mode],id=Object.keys(d.steps[0].plan)[0];
+  const rows=d.events.map(e=>[marker(e.event==='schedule'?'A':'B',(e.event==='schedule'?'排入 ':'收回 ')+e.step+(e.event==='schedule'&&!d.steps[e.step-1].ids?' · 空':'')),...(e.state[id]||['—','—','—'])]);
+  const ahead=d.events.findIndex(e=>e.step===2&&e.event==='schedule')<d.events.findIndex(e=>e.step===1&&e.event==='update');
+  return intro('第 1 步的输出还没收回，可以排第 2 步吗？','跟踪请求 A。下面每一行是一次调度或结果回写后的快照，行间距不表示耗时。','A2 实测 · Eager')+
+    buttons('mode',[['sync','同步调度'],['async','异步调度']])+
+    panel('<h3>'+esc(d.scheduler)+'　·　请求 A</h3><div class="tokens">'+d.events.map(e=>marker(e.event==='schedule'?'A':'B',(e.event==='schedule'?'排':'收')+e.step)).join(' → ')+'</div>'+
+    table(['事件','已计入进度','在途输入','待回填输出'],rows,1)+
+    tip(ahead?'第 2 步先排入，第 1 步才回写。调度器可以预留未知输出的位置，Worker 仍要用第一步采到的 Paris 作为下一步输入。':'本次先收回第 1 步，再排第 2 步。调度器在安排下一轮时已拿到 Paris。'))+
+    panel('<h3>把三个计数分开看</h3><p><code>num_computed_tokens</code>　在 schedule 结束时就向前计数，必要时还会回退。</p><p><code>num_in_flight_tokens</code>　已经排入、尚未经过 update_from_output 收回的输入 token 数。</p><p><code>num_output_placeholders</code>　异步调度为尚未回填的输出预留的位置数。请求结束移出调度器后显示 —。</p><p>异步的第 6 次调度没有输入，只需等第 5 步收回。Connector 需要另外确认可读的 KV 边界与源块生命周期。本次关闭了前缀缓存和 UCM，未测外部命中。</p><div>'+source(engine,'step_with_batch_queue')+'　'+source('vllm/vllm/v1/core/sched/async_scheduler.py','AsyncScheduler._update_after_schedule')+'</div>');
+}
+function graph(){
+  const d=data.graph;
+  const rows=real(d).map((s,i)=>[i+1,branch(d,s),s.ids.length,s.padded,marker(s.mode==='FULL'?'A':'B',s.mode),fmt(s.sampled)]);
+  const same=d.results.every((r,i)=>fmt(r.outputs)===fmt(data.sync.results[i].outputs));
+  return intro('相同请求，哪几步命中整图？','对照同步 Eager。只改变 enforce_eager，读取各步实际选择的 batch_desc.cg_mode。','A2 实测 · 图模式')+
+    panel(table(['步','批次','有效行','补齐后','图分支','输出 ID'],rows)+tip('FULL 共 '+rows.filter((r,i)=>real(d)[i].mode==='FULL').length+' 步。两条请求的输出 ID 与同步 Eager '+(same?'全部相同。':'有差异。')))+
+    panel('<h3>图模式改变的是前向的执行方式</h3><div class="diagram">'+marker('A','启动 · 捕获若干形状')+' → '+marker('B','运行 · 匹配批次描述')+' → '+marker('A','更新输入和注意力参数')+' → '+marker('B','回放')+'</div><p><b>NONE</b> 直接调用模型。<b>PIECEWISE</b> 把部分计算交给图，其他部分独立执行。<b>FULL</b> 走整图回放。实际匹配还受请求形状、是否处于 Decode 和可用图配置影响。</p><p>补齐行服务于捕获形状，不增加 Scheduler 的真实 token 数。图复用的是计算过程，每步仍需换入新的 token、位置、块表等数据。</p><p>'+source('vllm-ascend/vllm_ascend/worker/v2/aclgraph_utils.py','ModelAclGraphManager.run_fullgraph')+'　'+source(runner,'_prepare_inputs_impl')+'</p>');
+}
+function spec(){
+  const k=state.accept, target=[13,576,6722,315];
+  const draft=target.slice(0,3);
+  if(k<3) draft[k]=[11,15920,7042][k];
+  const show=id=>word(data.sync,id)+' #'+id;
+  const rows=[0,1,2,3].map(i=>[i+1,i<3?show(draft[i]):'—',i<=k?show(target[i]):'—',
+    i<k?marker('A','接受'):i===k?marker('B',k===3?'额外输出':'纠正'):'忽略']);
+  return intro('一次验证，能推进几个位置？','沿用 A 的 Paris，从它开始做一次贪心验证。假设还有足够输出预算，给 3 个草稿，改变首次不匹配的位置。','教学推演 · 3 个草稿')+
+    buttons('accept',[0,1,2,3].map(i=>[i,'接受 '+i+' 个']))+
+    panel('<h3>验证输入　Paris ＋ 3 个草稿</h3>'+table(['预测位置','草稿','目标选择','处理'],rows)+
+      '<div class="diagram">'+marker('A','已算 5')+' → '+marker('B','本轮排入 4，暂记 9')+' → '+marker('A','撤销 '+(3-k)+'，剩 '+(6+k))+'</div>'+
+      tip('本轮输出 <b>'+target.slice(0,k+1).map(show).join('　')+'</b>。最后一个输出留给下一轮当输入。'))+
+    panel('<h3>多算几行，换更少的串行轮次</h3><p>草稿可以由小模型或 MTP 等方法提出。目标模型把上轮 token 和草稿一起送入，因果掩码让每行只看自己的前缀。贪心模式从左到右验证，第一次不符时改用目标选择，后续行依赖了错误前缀，全部舍弃。</p><p>这里沿用前三个实测续写，第四个候选是假设值。随机采样还要看目标和草稿的分布。逻辑计数回退不等于立即释放整块内存，带状态的模型还需要正确的状态恢复。</p><p>'+source(scheduler,'update_from_output · num_rejected')+'</p>');
+}
+function precision(){
+  const x=[[0.5,-1],[0.1,-0.2],[0.5,-8]][state.activation],w=[1,.25];
+  const sx=Math.max(...x.map(Math.abs))/127,sw=1/127;
+  const q=x.map(v=>Math.round(v/sx)),qw=w.map(v=>Math.round(v/sw));
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+  const y=dot(x,w),z=dot(q,qw)*sx*sw;
+  return intro('同一个 Linear，换成 W8A8 会怎样？','缩小到一个输出通道。权重固定，切换输入观察每个 token 的动态 scale。这里使用对称舍入，省略偏置。','教学推演 · 两个数')+
+    buttons('activation',[[0,'普通输入'],[1,'整体缩小'],[2,'出现大值']])+
+    panel(table(['对象','浮点值','scale','INT8'],[['输入 x',fmt(x),sx.toFixed(6),fmt(q)],['权重 w',fmt(w),sw.toFixed(6),fmt(qw)]])+
+      '<div class="diagram">'+marker('A','整数点积 '+dot(q,qw))+' × 输入 scale × 权重 scale → '+marker('B','还原 '+z.toFixed(6))+'</div>'+
+      tip('浮点参照 '+y.toFixed(6)+'　·　绝对误差 '+Math.abs(y-z).toFixed(6)))+
+    panel('<h3>它发生在模型层内部</h3><p>动态 W8A8 的常见路径是先用当前输入的最大绝对值除以 127 得到 scale，再把浮点值除以 scale 并舍入为整数。单个极值越大，小值能用到的刻度越少。</p><p>在 Ascend 的动态 Linear 路径里，可以看到 <code>npu_dynamic_quant</code> 和 <code>npu_quant_matmul</code>。模型权重、激活和 KV cache 各有自己的精度配置。只知道 W8A8 还推不出 Connector 应该搬多少字节。</p><p>'+source('vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py','AscendW8A8DynamicLinearMethod.apply')+'</p>');
+}
+function parallel(){
+  const n=state.tp,mode=state.parallel;
+  const ranks=items=>'<div class="ranks">'+items.map((x,i)=>'<div class="rank"><b>Rank '+i+'</b>'+x+'</div>').join('')+'</div>';
+  const range=(i,total)=>i*total/n+'–'+((i+1)*total/n-1);
+  const tp=Array.from({length:n},(_,i)=>marker('A','Q 头 '+range(i,16))+marker('B','KV 头 '+(n===8?i:range(i,8)))+'<span>本地 Q 宽度 '+16/n*128+' · KV 各 '+8/n*128+'</span>');
+  const views=[
+    ['TP · 同一层切头',buttons('tp',[1,2,4,8].map(v=>[v,'TP '+v]))+ranks(tp),
+    '同一批 15 行，各 rank 处理不同的 Q / KV 头。标准行并行输出投影之后需要合并各 rank 的部分和。每个 rank 的本层 K、V 各有 '+8/n+' 个头。'],
+    ['PP · 沿深度切层',ranks([marker('A','层 0–13')+'接收 token，传出隐藏向量',marker('B','层 14–27')+'继续前向，最后做采样']),
+    '示意把 28 层均分到两段。中间传递隐藏状态等张量，每段保管自己的层对应的 KV。对同一批，后段依赖前段。不同批次有机会流水执行。'],
+    ['DP · 请求分流',ranks([marker('A','副本 0　·　请求 A')+'完整 28 层',marker('B','副本 1　·　请求 B')+'完整 28 层']),
+    '两份独立的 Dense 模型可以各自处理请求。这里假设路由把 A 和 B 分开，两条请求不会再拼成原来同一份 InputBatch，KV 也不会自动跨副本命中。'],
+    ['CP · 沿上下文拆分',ranks([marker('A','分片 0')+'历史位置 0、2、4',marker('B','分片 1')+'历史位置 1、3、5']),
+    '这是两路交错分片的概念例子。PCP 关注预填阶段的长上下文，DCP 关注解码阶段的历史 KV。解码分片各自计算局部注意力，再按 softmax 的归一化权重合并。实际条带和副本由 TP、KV 头数、并行组与 interleave 决定。'],
+    ['EP · 按专家路由',ranks([marker('A','专家 0、1')+'接收命中本地专家的行',marker('B','专家 2、3')+'接收命中本地专家的行']),
+    'MoE 的路由器为每个 token 选择专家，通信将行分发给专家所在 rank，计算后再按路由权重合并。这里换成假想的四专家模型，Qwen3-0.6B 是 Dense 模型，没有执行这一分支。']
+  ];
+  const [title,diagram,text]=views[mode];
+  return intro('多一张卡，究竟把什么分开？','Qwen3-0.6B 有 28 层，16 个 Q 头、8 个 KV 头，head_dim 为 128。以下每次只看一个并行维度。','TP2 实测 · 其余推演')+
+    buttons('parallel',['TP','PP','DP','CP','EP'].map((x,i)=>[i,x]))+panel('<h3>'+title+'</h3>'+diagram+tip(text))+
+    (mode===0 && n===2?rankDetails():'')+panel('<h3>落回 Connector</h3><p>先查当前 rank 拥有哪些层、头和 token 位置，再看该分片是否有副本。存储偏移和传输长度还要取决于实际 KV view、stride 与页大小。</p><p>'+source('vllm/vllm/model_executor/models/qwen3.py','Qwen3Attention · 头数和投影')+'　'+source('vllm/vllm/distributed/parallel_state.py','parallel_state · 并行组')+'</p>');
+}
+function chunked(){
+  const d=data.batch, budget=d.budget;
+  const steps=d.steps;
+  const ids=Object.keys(steps[0].before).sort();
+  const names=['A','B','C'];
+  const chart=steps.map((s,i)=>{
+    const parts=ids.map(id=>s.plan[id]||0);
+    const cells=parts.map((v,j)=>'<i class="'+['','b','c'][j]+'" style="width:'+100*v/budget+'%"></i>').join('');
+    const desc=parts.map((v,j)=>v?names[j]+' × '+v:'').filter(Boolean).join('　');
+    return '<div class="lane"><b>第 '+(i+1)+' 步</b><div class="strip" role="img" aria-label="'+desc+'">'+cells+'</div><span class="sub">'+desc+'</span></div>';
+  }).join('');
+  const matrix=steps.map((s,i)=>[i+1,...ids.map(id=>{
+    if(!s.plan[id])return '—';
+    const count=s.emitted[id]?.length||0;
+    return s.plan[id]+' → '+count;
+  }),budget-Object.values(s.plan).reduce((a,b)=>a+b,0)]);
+  const index=steps.findIndex(s=>s.emitted[ids[1]]?.length);
+  return intro('有 285 个输入位置，单步预算只有 '+budget+'，怎么排？','三条请求同时到达。A 和 C 是短提示，B 把同样的 5 个输入 ID 重复 57 遍。三者各生成 5 个 token，关闭前缀缓存。','A2 实测 · 同步 Eager')+
+    panel('<div class="around"><h3>每一步把 token 预算分给了谁？</h3><div class="pair">'+d.results.map((r,i)=>'<span class="pill '+['A','B','C'][i]+'">'+names[i]+' · '+r.ids.length+' 输入</span>').join('')+'</div></div>'+chart+
+      '<small>灰色表示剩余预算。短条可能只占 1 个位置，请对照右侧数值。</small>'+
+      tip('B 到第 '+(index+1)+' 步才有首个输出。前面的分块都在建立 KV。已经运行的 A 每步只占 1 个位置，余下预算可以给 B 继续预填。'))+
+    panel('<h3>每格为“本步输入行数 → 实际返回数”</h3>'+table(['步','A','B','C','剩余'],matrix,index)+
+      '<p>如果把 B 的分块误当作多个独立请求，位置就会重置。实际要接着上轮的计算进度读取历史 KV。C 在有空余预算并满足准入条件时才能进入。</p>'+
+      '<p>预算不足会切分预填。物理 KV 块不足时则可能需要抢占并在之后重算。本例没有人为制造显存耗尽。</p><p>'+source(scheduler,'Scheduler.schedule')+'　'+source('vllm/vllm/v1/core/kv_cache_manager.py','KVCacheManager.allocate_slots')+'</p>');
+}
+function attention(){
+  const d=data.attention, h=state.head, j=state.query;
+  const values=d.weights[h], words=d.tokens.map(t=>word(data.sync,t));
+  const compact=matchMedia('(max-width:540px)').matches;
+  const headers=compact?words.map((_,i)=>String(i)):words;
+  const best=values[j].indexOf(Math.max(...values[j]));
+  const cells=values.map((row,i)=>'<button data-key="query" data-value="'+i+'" aria-label="查询第 '+i+' 行" aria-pressed="'+(i===j)+'">'+headers[i]+'</button>'+row.map((w,k)=>k>i?'<span class="blocked" aria-label="未来位置，已遮蔽">×</span>':
+    '<span style="background:rgba(3,105,89,'+(0.04+w*.96)+');color:'+(w>.55?'white':'var(--ink)')+'">'+(w*100).toFixed(compact?0:1)+'%</span>').join('')).join('');
+  return intro('模型读到 is 时，当前头更关注哪个位置？','输入仍是 The capital of France is。取首层 RoPE 后的 Q、K 和投影后的 V，在 CPU 按因果掩码复算权重。选择左侧查询行或切换头。','A2 张量 · CPU 复算')+
+    panel('<div class="around"><h3>第 0 层　Q 头 '+h+' → KV 头 '+Math.floor(h/2)+'</h3>'+buttons('head',Array.from({length:16},(_,i)=>[i,i]))+'</div>'+
+      (compact?'<small>'+words.map((w,i)=>i+' '+w).join(' · ')+'</small>':'')+
+      '<div class="heat"><b>Q / K</b>'+headers.map(w=>'<span>'+w+'</span>').join('')+cells+'</div>'+
+      tip('第 '+j+' 行 '+words[j]+' 最关注 '+words[best]+'，权重 '+(100*values[j][best]).toFixed(2)+'%。× 是未来位置。每行只对可见位置做 softmax，再用权重加权求和 V。')+
+      '<p>切换 Q 头 0 和 1。两者共享 KV 头 0，但各自的 Query 不同，因此权重可以不同。不要把一个头的一行权重当成模型输出的完整解释。</p>')+
+    panel('<h3>从首层张量核对结果</h3>'+table(['Q','K','V'],[d.shapes.map(a=>a.join(' × '))])+
+      '<p>Q、K 每头 128 维。点积除以 √128，遮住未来列，再归一化。按两个 Q 头对应一个 KV 头展开。复算的 16 头输出对比实际注意力输出，相对 L2 误差为 <b>'+pct(d.error.relative_l2)+'</b>。</p>'+
+      '<p>Flash Attention 可以分块维护最大值、归一化分母和加权和。图中的完整矩阵供学习用，不能据此断言设备上分配了完整分数矩阵。</p><p>'+source('vllm/vllm/model_executor/models/qwen3.py','Qwen3Attention.forward')+'　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/layers.py" target="_blank" rel="noopener">复算脚本</a></p>');
+}
+function pct(x){return (x*100).toFixed(3)+'%'}
+function quantized(){
+  const d=data.quant;
+  const cases=[['BF16 输入与权重，CPU FP32 点积','baseline'],['动态 W8A8，NPU 算子','w8'],['对称 W4A8，CPU 还原','w4'],['K 缓存 INT8，CPU 还原','k8']];
+  return intro('同一层换精度，误差出现在哪里？','取第一层 QKV 投影的输入、原始权重和 BF16 输出。只在旁路重算这个投影，原模型继续用 BF16。','A2 算子与 CPU 对照')+
+    panel('<h3>输入 '+d.input.join(' × ')+'　·　权重 '+d.weight.join(' × ')+'</h3>'+
+      '<div class="diagram">'+marker('A','5 行激活，逐 token 量化')+' × '+marker('B','4096 行权重，逐输出通道量化')+' → '+marker('A','5 × 4096')+'</div>'+
+      table(['实验','平均绝对误差','最大绝对误差','相对 L2'],cases.map(([label,key])=>[label,d[key].mae.toPrecision(3),d[key].peak.toPrecision(3),pct(d[key].relative_l2)]))+
+      '<small>前三行以实际 QKV 投影输出为参照。最后一行只比较 RoPE 后的 K 自身，分母不同。误差大小不能直接换算成生成质量或速度。</small>')+
+    panel('<h3>W8A8 · 五个位置各有自己的激活 scale</h3>'+table(['位置','输入','scale'],d.scale.map((x,i)=>[i,word(data.sync,data.attention.tokens[i]),x.toPrecision(5)]))+
+      '<p>W8A8 用 npu_dynamic_quant 和 npu_quant_matmul。W4A8 示例把每个输出通道的权重压到 −7 到 7，保留同样的 8 位激活，在 CPU 还原计算。真实 W4A8 内核还涉及打包、分组和校准。</p>'+
+      tip('Connector 关心的是持久化张量本身。W8A8 说明 Linear 的权重与激活精度。KV 是否压缩、scale 存在哪里、是否有对齐填充，都要回到实际 KV spec 和 tensor view。')+
+      '<div><a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/quant.json" target="_blank" rel="noopener">量化记录</a>　'+source('vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py','动态 W8A8 的 apply')+'</div>');
+}
+
+function profile(){
+  const d=data.profile;
+  const med=xs=>xs.slice().sort((a,b)=>a-b)[Math.floor(xs.length/2)];
+  const middle=d.samples[0].map((_,i)=>med(d.samples.map(v=>v[i])));
+  const high=Math.max(...middle);
+  const chart=middle.map((v,i)=>'<div class="lane"><b>'+(i?'解码 '+i:'预填')+'</b><div class="strip"><i class="'+(i?'b':'')+'" style="width:'+100*v/high+'%"></i></div><span class="mono sub">'+v.toFixed(3)+' ms</span></div>').join('');
+  const spans=d.spans.slice().sort((a,b)=>a.start-b.start);
+  const starts=spans.filter(s=>s.name==='schedule').map(s=>s.start);
+  const t0=starts[state.measure],t1=starts[state.measure+1]??Infinity;
+  const single=spans.filter(s=>s.start>=t0&&s.start<t1);
+  const width=Math.max(...single.map(s=>s.end))-t0;
+  const timeline=single.map(s=>{
+    const nested=s.name.startsWith('prepare');
+    return '<div><div class="around"><span class="mono">'+(nested?'↳ ':'')+s.name+'</span><span class="sub">'+((s.end-s.start)*1000).toFixed(1)+' μs</span></div><div class="range"><i class="'+(nested?'inner':'')+'" style="left:'+100*(s.start-t0)/width+'%;width:'+100*(s.end-s.start)/width+'%"></i></div></div>';
+  }).join('');
+  return intro('一轮慢在哪里？先分清三只钟','先看引擎 step 的墙钟时间，再看另一次运行中的 CPU 调用区间，最后看单独采集的 NPU 算子。同一条 5 token 短提示，输出 6 个 token。','A2 实测 · Qwen3-0.6B')+
+    panel('<h3>① 引擎 step 用时　·　5 次运行的逐步中位数</h3>'+chart+
+      '<p>单卡同步 Eager，预热 2 次，关闭前缀缓存。计时只包围 engine.step()，不含入队、网络或模型启动。每次运行独立测量，机器上还有其他任务。</p>'+
+      '<details><summary>展开全部采样值（毫秒）</summary>'+table(['步','轮 1','轮 2','轮 3','轮 4','轮 5'],middle.map((_,i)=>[i+1,...d.samples.map(a=>a[i].toFixed(3))]))+'</details>')+
+    panel('<h3>② CPU 调用区间　·　每步单独缩放</h3>'+buttons('measure',starts.map((_,i)=>[i,'第 '+(i+1)+' 步']))+timeline+
+      tip('蓝色的输入与注意力准备在 execute_model 内部，不能再加一次。设备异步工作，函数返回也不等于 NPU 已做完。空白区间包含未标记的调用和等待。')+
+      '<p>对服务端另测 TTFT（收到首个 token 前的时间）和 TPOT（首个 token 后平均每 token 时间）。只看这些单请求样本，无法判定并发吞吐或 UCM 收益。</p><p><a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/performance.py" target="_blank" rel="noopener">采集方法</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/profile.json" target="_blank" rel="noopener">逐步数据</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/kernels.json" target="_blank" rel="noopener">设备事件汇总</a></p>');
+}
+function kernels(){
+  const d=data.profile;
+  const bars=d.kernels.slice(0,8).map((k,i)=>'<div><div class="around"><b class="mono">'+(i+1)+'. '+esc(k.name)+'</b><span class="sub">'+k.calls+' 次 · '+(k.us/1000).toFixed(3)+' ms · '+(k.us*100/d.total_kernel_us).toFixed(1)+'%</span></div><div class="range"><i style="width:'+100*k.us/d.kernels[0].us+'%"></i></div></div>').join('');
+  return intro('③ 哪些设备事件累计用时最长？','一次单独的 PyTorch NPU Profiler 采集。把同名 kernel 的持续时间求和，条长相对榜首。只显示前八项。','A2 实测 · NPU Profiler')+
+    panel(bars+'<p>注意力算子出现 168 次，正好对应 28 层 × 6 轮。矩阵乘法 678 次，与每层 4 次投影加每轮 1 次 LM Head 的计数相符。这是针对当前模型和这份 trace 的核对。</p><p>分母是所有 kernel 事件的时长之和 '+(d.total_kernel_us/1000).toFixed(3)+' ms。不同流可以重叠。这个百分比不能解释成端到端耗时占比，采集器本身也会改变时间。</p>')+
+    panel('<h3>怎样把算子榜变成排查动作？</h3><p>① 如果矩阵乘法排前面，先按输入形状分开看长预填和单 token 解码，再对照同形状的量化版本。</p><p>② 如果相邻 kernel 间空白明显，在同一条 trace 对齐 Host 下发和同步事件，再对比 Eager 与 Graph。单独一张累计榜看不到空白。</p><p>③ 如果问题只发生在外部命中请求，把命中的 token 数、Get 提交和完成、首个依赖层的等待与 TTFT 放在一起核对。</p><div>'+source('vllm-ascend/docs/source/developer_guide/performance_and_debug/service_profiling_guide.md','Ascend 性能采集指南')+'</div>');
+}
+function connector(){
+  const same=state.case===0;
+  return intro('命中了前缀，为什么还要跑前向？','以下两个案例摘录历史观测，解释如何区分实际的 KV 来源和状态边界。本次离线模型实验未启用 UCM。','历史实测 · 两个独立版本')+
+    buttons('case',[[0,'Qwen · 外部命中'],[1,'GLM · State 边界']])+
+    (same?panel('<h3>Qwen3-0.6B · TP2 · 请求 B 的 656 个输入位置</h3><div class="strip"><i style="width:97.56%"></i><i class="b" style="width:2.44%"></i></div><div class="around">'+marker('A','外部恢复 640')+marker('B','本地计算 16')+'</div>'+
+      table(['指标','B 前','B 后','差值'],[['external_kv_transfer',0,640,'+640'],['local_cache_hit',0,0,'0'],['local_compute',640,656,'+16']])+
+      tip('两次请求之间清理本地前缀缓存并保留外部缓存。看累计值之差才能区分本地命中、外部恢复和新增计算。外部恢复的 640 个位置仍是剩余 16 个位置的注意力上下文。')+
+      '<p>命中比例无法直接换算成省下的 TTFT。还要比较 lookup、Get、设备拷贝、等待和省去的预填。先固定后缀长度与并发，再做关闭外部、仅本地命中、仅外部命中三组对照。</p>'):
+      panel('<h3>GLM-5.3-Flash · TP8 · 每个 chunk 640 个位置</h3>'+
+      table(['新请求与旧请求的关系','外部命中 token'],[['完整重复 8 个 chunk',4480],['完整重复并追加 1 个 chunk',4480],['前 7 个 chunk 相同，后缀不同',0],['前 4 个 chunk 相同，后缀不同',0]])+
+      tip('查到注意力 KV 只是第一步。这个混合模型还要求对应边界有可恢复的 Mamba State，同时核对 MTP lookahead 所需的后继 token。共享文本长度本身不能证明存在可复用快照。')+
+      '<p>这组历史数据在带有诊断补丁的特定部署中采集。不能把这组结果外推到所有 Hybrid 模型。定位时同时记录组 ID、快照边界、lookahead、命中长度和实际 slot。</p>'))+
+    panel('<h3>最后一道排查题</h3><p>整段冷算和外部命中后，生成文本不一致。如何判断是否搬错了？</p><details><summary>展开排查顺序</summary><p>先重复同形状、本地计算的对照请求，测引擎波动。再对齐本地和外部命中的前缀长度、后缀、位置、采样参数与 batch。检查实际 KV 数据、分片顺序、读写地址和 State 边界，再查层间同步、在途 IO 与源块引用。文本一致也不能替代逐段数据核对。</p></details>');
+}
+const quizzes=[
+ ['第 2 步的 15 行里，哪两行进入 LM Head？',['0 和 1','0 和 14','1 和 15'],1,'分段边界为 [0, 1, 15]，每段末行是下一边界减 1。'],
+ ['异步排完第 2 步、尚未回收第 1 步，A 有多少个输入在途？',['1','5','6'],2,'第一步的 5 个位置加第二步的 1 个位置。等第一步回写，才降到 1。'],
+ ['Q 头 0 和 1 共享 KV 头，它们的注意力权重一定相同吗？',['不一定','一定相同'],0,'两组 Query 不同。与同一组 K 做点积，也可以产生不同的权重。'],
+ ['三个草稿只接受一个，未触发停止时返回几个 token？',['1','2','3'],1,'一个接受的草稿和一个纠正 token。后两条草稿对应的位置要回退。'],
+ ['看到 W8A8 就能把 KV 存储大小减半吗？',['可以','还要看 KV 的实际布局'],1,'Linear 精度和 KV 存储格式是两组配置，还可能存在 scale 和 padding。'],
+ ['这个模型 TP2 时，每个 rank 有多少 Q / KV 头？',['8 / 4','16 / 4','8 / 8'],0,'本例 16 个 Q 头和 8 个 KV 头都可以被 2 整除。'],
+ ['同一条 trace 的 kernel 时长相加等于 TTFT 吗？',['等于','不等于'],1,'事件可能重叠，用户看到第一个 token 前也有排队、主机准备和传输等成本。']
+];
+function mtp(){
+  const d=state.story?data.mtp_story:data.mtp;
+  const ref=state.story?data.reference_story:data.reference;
+  const r=d.results[0];
+  const same=fmt(ref.results[0].outputs)===fmt(r.outputs);
+  const steps=d.steps;
+  const id=Object.keys(steps[0].plan)[0];
+  const decoded=t=>word(d,t).replaceAll(String.fromCharCode(10),'↵');
+  const selected=Math.min(state.round,steps.length-1);
+  const s=steps[selected];
+  const label=(x,i)=>{
+    if(!i)return '预填';
+    if(i===steps.length-1)return '收尾';
+    if(!x.drafts[id]?.length)return '普通';
+    return (x.rejected??(2-x.emitted[id].length))?'拒绝':'接受';
+  };
+  const choices=steps.map((x,i)=>[i,(i+1)+' '+label(x,i)]);
+  const count=steps.filter((x,i)=>label(x,i)==='接受').length;
+  const no=steps.filter((x,i)=>label(x,i)==='拒绝').length;
+  const emitted=s.emitted[id];
+  const draft=s.worker_ids?.[1];
+  const atEnd=selected===steps.length-1;
+  const note=!selected?'预填结束，首个新 token 由目标模型采样。之后的轮次才验证草稿。':
+    atEnd?'输出到达长度上限。最后一轮可能截断，且请求已从调度器移除，单列这一轮，不用返回长度推断是否接受。':
+    label(s,selected)==='拒绝'?'草稿没有通过。保留目标模型给出的纠正 token，撤销一个输入位置。下一轮从修正后的进度继续。':
+    '这轮返回两个 token。第一个是接受的草稿，第二个是目标模型的额外输出。下一轮把第二个喂回去。';
+  return intro('同样生成 32 个 token，要调度多少轮？','换成带 MTP 头的 Qwen3.5-0.8B。单卡，BF16，SSM 状态 FP32，贪心，每次最多验证一个草稿。','A2 实测 · MTP 开 / 关')+
+    buttons('story',[[0,'首都续写'],[1,'故事续写']])+
+    panel('<h3>'+esc(r.prompt)+'</h3>'+
+      [ref,d].map((o,i)=>'<div class="lane"><b>'+(i?'MTP':'普通')+'</b><div class="strip"><i class="'+(i?'b':'')+'" style="width:'+100*o.steps.length/ref.steps.length+'%"></i></div><span class="sub">'+o.steps.length+' 轮 · 32 个输出</span></div>').join('')+
+      tip('除预填和收尾外，接受 '+count+' 轮，拒绝 '+no+' 轮。两组输出 ID '+(same?'完全相同。':'有差异，展开对照查看。')+'草稿生成也有成本，调度轮数不能直接换算为加速比。')+
+      '<details><summary>输出文本和逐 token 对照</summary><p>'+esc(r.text)+'</p><p class="mono">MTP　'+fmt(r.outputs)+'</p><p class="mono">普通　'+fmt(ref.results[0].outputs)+'</p></details>')+
+    panel('<h3>第 '+(selected+1)+' 轮 · '+label(s,selected)+'</h3>'+buttons('round',choices)+
+      '<div class="diagram">'+marker('A','计算进度 '+s.before[id])+' → '+marker('B','排入 '+s.plan[id]+'，暂记 '+s.held[id])+' → '+marker('A',atEnd?'请求结束':'回写后 '+s.after[id])+'</div>'+
+      '<p>Scheduler 草稿槽　<code>'+fmt(s.drafts[id]||[])+'</code>　'+(state.story&&selected>0&&s.drafts[id]?.length?'Worker 实际草稿　'+marker('B',decoded(draft)+' #'+draft):'')+'</p>'+
+      '<p>回给请求　'+emitted.map(v=>marker('A',decoded(v)+' #'+v)).join('　')+'</p>'+tip(note)+
+      '<p>这里的 −1 是占位值。调度器需要先知道预留几行，Worker 才拿到真实草稿 ID。故事样例额外读取了 Worker 的验证输入和拒绝计数。␣ 表示空格，↵ 表示换行。</p>')+
+    panel('<h3>把投机放回主流程</h3><p>上轮隐藏状态和已采到的 token 送进 MTP 头，提出下一候选。目标模型一次前向同时验证候选并预测后继。贪心时比较目标选择和草稿，结果回写时再修正进度。本实验观测的是调度器与采样结果，未校验 State 快照或外部 IO。</p><div>'+source('vllm-ascend/vllm_ascend/worker/v2/spec_decode/mtp/speculator.py','AscendMTPSpeculator')+'　'+source(scheduler,'update_from_output')+'</div>');
+}
+function rankDetails(){
+  const t=data.tp2;
+  const matched=t.outputs.every((ids,i)=>fmt(ids)===fmt(data.sync.results[i].outputs));
+  return panel('<h3>两张 A2 上的首层权重 · TP2 实测</h3>'+
+    table(['rank','Q / KV 头','QKV 权重','输出投影'],t.ranks.map(r=>[r.rank,r.heads+' / '+r.kv_heads,r.qkv.join(' × '),r.output.join(' × ')]))+
+    '<p>每个 rank 的 Q、K、V 宽度是 1024、512、512，拼起来正好是 2048。输出投影接收本地 1024 列，再合并两路部分和。头编号按连续分片示意。</p>'+
+    tip('TP2 同时送入两条短请求，各生成 4 个 token。与第 1 节错开到达的 TP1 相比，输出 ID '+(matched?'一致。':'有差异。')+'两次请求到达方式不同，不用这两次对照评估速度。')+'<div><a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/tensor_parallel.py" target="_blank" rel="noopener">Worker 扩展</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/tp2.json" target="_blank" rel="noopener">各 rank 原始数据</a></div>');
+}
+const views=[[replay],[chunked,overlap],[attention,graph],[mtp,spec],[quantized,precision],[parallel],[profile,kernels,connector]];
+Object.assign(state,{section:0,query:4,head:0,round:4,story:1,measure:0,case:0});
+const answers={};
+const memoryKey='ascend-vllm-step-lab-v1';
+try{Object.assign(answers,JSON.parse(localStorage.getItem(memoryKey)||'{}'))}catch{}
+function readLocation(){
+  const [chapter,section]=location.hash.slice(1).split('-').map(Number);
+  state.tab=views[chapter-1]?chapter-1:0;
+  state.section=views[state.tab][section-1]?section-1:0;
+}
+function navigate(tab,section){
+  state.tab=tab;
+  state.section=section;
+  const hash='#'+(tab+1)+'-'+(section+1);
+  if(location.hash!==hash)location.hash=hash;
+  render();
+  window.scrollTo(0,0);
+}
+function progress(){
+  const done=quizzes.map((q,i)=>answers[i]===q[2]);
+  document.getElementById('progress').innerHTML='<small>自测通过 '+done.filter(Boolean).length+' / 7</small><div class="meterline">'+done.map(ok=>'<i class="'+(ok?'done':'')+'"></i>').join('')+'</div>';
+}
+function quiz(){
+  const [question,choices,correct,reason]=quizzes[state.tab];
+  const picked=answers[state.tab];
+  const last=state.section===views[state.tab].length-1;
+  const next=last?(state.tab+1)%views.length:state.tab;
+  const label=last?titles[next]:sections[state.tab][state.section+1];
+  return '<section class="panel gap quiz" id="quiz"><div class="around"><h3>自测　'+question+'</h3><small>第 '+(state.tab+1)+' 节</small></div>'+
+    '<div class="choices">'+choices.map((v,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+(picked===i)+'">'+v+'</button>').join('')+'</div>'+
+    '<div class="answer" aria-live="polite">'+(picked===undefined?'先选一个答案，再看解释。':(picked===correct?'✓ 答对了。':'再想一下。')+reason)+'</div>'+
+    '<div><button data-next="'+next+'" data-sub="'+(last?0:state.section+1)+'">'+label+' →</button></div></section>';
+}
+function render(){
+  progress();
+  nav.innerHTML=buttons('tab',titles.map((t,i)=>[i,'<span>0'+(i+1)+'</span>'+t]),'pair');
+  const sub=buttons('section',sections[state.tab].map((v,i)=>[i,v]),'switches');
+  screenEl.innerHTML=(sections[state.tab].length?sub:'')+views[state.tab][state.section]()+quiz()+
+    '<footer>vLLM '+esc(data.sync.versions.vllm)+'　·　vLLM-Ascend '+esc(data.sync.versions['vllm-ascend'])+'　·　离线采集。教学推演与历史报告单独标注。<br>数据已内嵌。源码与配套文件链接指向 GitHub。<br><a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/README.md" target="_blank" rel="noopener">实验说明与全部记录</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/capture.py" target="_blank" rel="noopener">逐步采集</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/advanced.py" target="_blank" rel="noopener">进阶采集</a>　<a href="https://github.com/qyh111/unified-cache-management/blob/docs/vllm-step-lab/examples/vllm-step-lab/embed.py" target="_blank" rel="noopener">校验与更新</a></footer>';
+}
+document.addEventListener('click',event=>{
+  const pick=event.target.closest('[data-choice]');
+  if(pick){
+    answers[state.tab]=Number(pick.dataset.choice);
+    try{localStorage.setItem(memoryKey,JSON.stringify(answers))}catch{}
+    progress();
+    document.getElementById('quiz').outerHTML=quiz();
+    document.querySelector('[data-choice="'+answers[state.tab]+'"]').focus({preventScroll:true});
+    return;
+  }
+  const next=event.target.closest('[data-next]');
+  if(next){navigate(Number(next.dataset.next),Number(next.dataset.sub));return}
+  const row=event.target.closest('[data-row]');
+  if(row){
+    state.row=Number(row.dataset.row);
+    document.querySelectorAll('.rowpick').forEach(b=>b.classList.toggle('chosen',b.dataset.row===row.dataset.row));
+    document.getElementById('inspect').innerHTML=inspectRow(data.sync,real(data.sync)[state.step]);
+    return;
+  }
+  const b=event.target.closest('button[data-key]');
+  if(!b)return;
+  const {key,value}=b.dataset;
+  if(key==='tab'){navigate(Number(value),0);return}
+  if(key==='section'){navigate(state.tab,Number(value));return}
+  if(key==='step')state.row=0;
+  if(key==='story')state.round=Number(value)?4:1;
+  state[key]=key==='mode'?value:Number(value);
+  render();
+  if(key==='temp'||key==='p')document.getElementById('sampler-lab').open=true;
+  document.querySelector('[data-key="'+key+'"][data-value="'+value+'"]').focus({preventScroll:true});
+});
+matchMedia('(max-width:540px)').addEventListener('change',render);
+window.addEventListener('hashchange',()=>{readLocation();render()});
+readLocation();
+render();
+</script></html>

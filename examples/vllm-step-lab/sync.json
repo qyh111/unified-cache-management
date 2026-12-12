@@ -1,0 +1,709 @@
+{
+  "mode": "sync",
+  "steps": [
+    {
+      "step": 1,
+      "plan": {
+        "request-0": 5
+      },
+      "finished": [],
+      "before": {
+        "request-0": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "reqs": [
+        "request-0"
+      ],
+      "starts": [
+        0,
+        5
+      ],
+      "indices": [
+        4
+      ],
+      "mapping": [
+        3
+      ],
+      "padded": 5,
+      "mode": "NONE",
+      "slots": [
+        128,
+        129,
+        130,
+        131,
+        132
+      ],
+      "blocks": [
+        1
+      ],
+      "hidden": [
+        5,
+        1024
+      ],
+      "logits": [
+        1,
+        151936
+      ],
+      "top": [
+        [
+          12095,
+          7407,
+          279
+        ]
+      ],
+      "scores": [
+        [
+          17.5,
+          14.3125,
+          14.0625
+        ]
+      ],
+      "sampled": [
+        12095
+      ]
+    },
+    {
+      "step": 2,
+      "plan": {
+        "request-0": 1,
+        "request-1": 14
+      },
+      "finished": [],
+      "before": {
+        "request-0": [
+          5,
+          0,
+          0
+        ],
+        "request-1": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ids": [
+        12095,
+        16,
+        11,
+        220,
+        17,
+        11,
+        220,
+        18,
+        11,
+        220,
+        19,
+        11,
+        220,
+        20,
+        11
+      ],
+      "positions": [
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "reqs": [
+        "request-0",
+        "request-1"
+      ],
+      "starts": [
+        0,
+        1,
+        15
+      ],
+      "indices": [
+        0,
+        14
+      ],
+      "mapping": [
+        3,
+        2
+      ],
+      "padded": 15,
+      "mode": "NONE",
+      "slots": [
+        133,
+        256,
+        257,
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        267,
+        268,
+        269
+      ],
+      "blocks": [
+        1,
+        2
+      ],
+      "hidden": [
+        15,
+        1024
+      ],
+      "logits": [
+        2,
+        151936
+      ],
+      "top": [
+        [
+          13,
+          11,
+          323
+        ],
+        [
+          220,
+          2503,
+          60353
+        ]
+      ],
+      "scores": [
+        [
+          19.25,
+          19.125,
+          15.9375
+        ],
+        [
+          20.75,
+          16.5,
+          15.1875
+        ]
+      ],
+      "sampled": [
+        13,
+        220
+      ]
+    },
+    {
+      "step": 3,
+      "plan": {
+        "request-0": 1,
+        "request-1": 1
+      },
+      "finished": [],
+      "before": {
+        "request-0": [
+          6,
+          0,
+          0
+        ],
+        "request-1": [
+          14,
+          0,
+          0
+        ]
+      },
+      "ids": [
+        13,
+        220
+      ],
+      "positions": [
+        6,
+        14
+      ],
+      "reqs": [
+        "request-0",
+        "request-1"
+      ],
+      "starts": [
+        0,
+        1,
+        2
+      ],
+      "indices": [
+        0,
+        1
+      ],
+      "mapping": [
+        3,
+        2
+      ],
+      "padded": 2,
+      "mode": "NONE",
+      "slots": [
+        134,
+        270
+      ],
+      "blocks": [
+        1,
+        2
+      ],
+      "hidden": [
+        2,
+        1024
+      ],
+      "logits": [
+        2,
+        151936
+      ],
+      "top": [
+        [
+          576,
+          15920,
+          3555
+        ],
+        [
+          21,
+          16,
+          20
+        ]
+      ],
+      "scores": [
+        [
+          17.0,
+          15.5625,
+          15.4375
+        ],
+        [
+          23.125,
+          18.125,
+          18.0
+        ]
+      ],
+      "sampled": [
+        576,
+        21
+      ]
+    },
+    {
+      "step": 4,
+      "plan": {
+        "request-0": 1,
+        "request-1": 1
+      },
+      "finished": [],
+      "before": {
+        "request-0": [
+          7,
+          0,
+          0
+        ],
+        "request-1": [
+          15,
+          0,
+          0
+        ]
+      },
+      "ids": [
+        576,
+        21
+      ],
+      "positions": [
+        7,
+        15
+      ],
+      "reqs": [
+        "request-0",
+        "request-1"
+      ],
+      "starts": [
+        0,
+        1,
+        2
+      ],
+      "indices": [
+        0,
+        1
+      ],
+      "mapping": [
+        3,
+        2
+      ],
+      "padded": 2,
+      "mode": "NONE",
+      "slots": [
+        135,
+        271
+      ],
+      "blocks": [
+        1,
+        2
+      ],
+      "hidden": [
+        2,
+        1024
+      ],
+      "logits": [
+        2,
+        151936
+      ],
+      "top": [
+        [
+          6722,
+          7042,
+          1372
+        ],
+        [
+          11,
+          92,
+          60
+        ]
+      ],
+      "scores": [
+        [
+          18.25,
+          14.8125,
+          14.375
+        ],
+        [
+          17.875,
+          13.625,
+          13.5625
+        ]
+      ],
+      "sampled": [
+        6722,
+        11
+      ]
+    },
+    {
+      "step": 5,
+      "plan": {
+        "request-1": 1
+      },
+      "finished": [
+        "request-0"
+      ],
+      "before": {
+        "request-1": [
+          16,
+          0,
+          0
+        ]
+      },
+      "ids": [
+        11
+      ],
+      "positions": [
+        16
+      ],
+      "reqs": [
+        "request-1"
+      ],
+      "starts": [
+        0,
+        1
+      ],
+      "indices": [
+        0
+      ],
+      "mapping": [
+        2
+      ],
+      "padded": 1,
+      "mode": "NONE",
+      "slots": [
+        272
+      ],
+      "blocks": [
+        2
+      ],
+      "hidden": [
+        1,
+        1024
+      ],
+      "logits": [
+        1,
+        151936
+      ],
+      "top": [
+        [
+          220,
+          2503,
+          60353
+        ]
+      ],
+      "scores": [
+        [
+          20.75,
+          16.25,
+          15.0625
+        ]
+      ],
+      "sampled": [
+        220
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event": "schedule",
+      "step": 1,
+      "state": {
+        "request-0": [
+          5,
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "event": "update",
+      "step": 1,
+      "state": {
+        "request-0": [
+          5,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "event": "schedule",
+      "step": 2,
+      "state": {
+        "request-0": [
+          6,
+          1,
+          0
+        ],
+        "request-1": [
+          14,
+          14,
+          0
+        ]
+      }
+    },
+    {
+      "event": "update",
+      "step": 2,
+      "state": {
+        "request-0": [
+          6,
+          0,
+          0
+        ],
+        "request-1": [
+          14,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "event": "schedule",
+      "step": 3,
+      "state": {
+        "request-0": [
+          7,
+          1,
+          0
+        ],
+        "request-1": [
+          15,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "event": "update",
+      "step": 3,
+      "state": {
+        "request-0": [
+          7,
+          0,
+          0
+        ],
+        "request-1": [
+          15,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "event": "schedule",
+      "step": 4,
+      "state": {
+        "request-0": [
+          8,
+          1,
+          0
+        ],
+        "request-1": [
+          16,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "event": "update",
+      "step": 4,
+      "state": {
+        "request-1": [
+          16,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "event": "schedule",
+      "step": 5,
+      "state": {
+        "request-1": [
+          17,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "event": "update",
+      "step": 5,
+      "state": {}
+    }
+  ],
+  "results": [
+    {
+      "prompt": "The capital of France is",
+      "inputs": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "outputs": [
+        12095,
+        13,
+        576,
+        6722
+      ],
+      "text": " Paris. The capital"
+    },
+    {
+      "prompt": "1, 2, 3, 4, 5,",
+      "inputs": [
+        16,
+        11,
+        220,
+        17,
+        11,
+        220,
+        18,
+        11,
+        220,
+        19,
+        11,
+        220,
+        20,
+        11
+      ],
+      "outputs": [
+        220,
+        21,
+        11,
+        220
+      ],
+      "text": " 6, "
+    }
+  ],
+  "vocab": {
+    "785": "The",
+    "6722": " capital",
+    "315": " of",
+    "9625": " France",
+    "374": " is",
+    "12095": " Paris",
+    "7407": " located",
+    "279": " the",
+    "16": "1",
+    "11": ",",
+    "220": " ",
+    "17": "2",
+    "18": "3",
+    "19": "4",
+    "20": "5",
+    "13": ".",
+    "323": " and",
+    "2503": " ...",
+    "60353": " ...,",
+    "576": " The",
+    "15920": " Which",
+    "3555": " What",
+    "21": "6",
+    "7042": " population",
+    "1372": " number",
+    "92": "}",
+    "60": "]"
+  },
+  "versions": {
+    "vllm": "0.34.0+empty",
+    "vllm-ascend": "0.34.0rc1",
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7"
+  },
+  "sources": {
+    "schedule": [
+      "vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py",
+      169
+    ],
+    "update_from_output": [
+      "vllm/vllm/v1/core/sched/scheduler.py",
+      2301
+    ],
+    "prepare_inputs": [
+      "vllm-ascend/vllm_ascend/worker/v2/model_runner.py",
+      1256
+    ],
+    "prepare_attn": [
+      "vllm/vllm/v1/worker/gpu/model_runner.py",
+      1665
+    ],
+    "sample": [
+      "vllm-ascend/vllm_ascend/worker/v2/model_runner.py",
+      1300
+    ],
+    "execute_model": [
+      "vllm-ascend/vllm_ascend/worker/v2/model_runner.py",
+      785
+    ],
+    "sampler": [
+      "vllm/vllm/v1/worker/gpu/sample/sampler.py",
+      131
+    ]
+  },
+  "model": "Qwen3-0.6B",
+  "block_size": 128,
+  "scheduler": "BalanceScheduler",
+  "runner": "NPUModelRunner",
+  "async_scheduling": false
+}

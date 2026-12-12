@@ -1,0 +1,483 @@
+{
+  "mode": "mtp",
+  "model": "Qwen3.5-0.8B",
+  "runner": "NPUModelRunner",
+  "scheduler": "BalanceScheduler",
+  "steps": [
+    {
+      "plan": {
+        "request-0": 5
+      },
+      "before": {
+        "request-0": 0
+      },
+      "held": {
+        "request-0": 5
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 5
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 5
+      },
+      "held": {
+        "request-0": 7
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          13,
+          198
+        ]
+      },
+      "after": {
+        "request-0": 7
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 7
+      },
+      "held": {
+        "request-0": 9
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          760,
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 9
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 9
+      },
+      "held": {
+        "request-0": 11
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          314,
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 11
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 11
+      },
+      "held": {
+        "request-0": 13
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          369,
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 13
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 13
+      },
+      "held": {
+        "request-0": 15
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          13,
+          198
+        ]
+      },
+      "after": {
+        "request-0": 15
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 15
+      },
+      "held": {
+        "request-0": 17
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          760,
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 17
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 17
+      },
+      "held": {
+        "request-0": 19
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          314,
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 19
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 19
+      },
+      "held": {
+        "request-0": 21
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          369,
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 21
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 21
+      },
+      "held": {
+        "request-0": 23
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          13,
+          198
+        ]
+      },
+      "after": {
+        "request-0": 23
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 23
+      },
+      "held": {
+        "request-0": 25
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          760,
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 25
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 25
+      },
+      "held": {
+        "request-0": 27
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          314,
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 27
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 27
+      },
+      "held": {
+        "request-0": 29
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          369,
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 29
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 29
+      },
+      "held": {
+        "request-0": 31
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          13,
+          198
+        ]
+      },
+      "after": {
+        "request-0": 31
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 31
+      },
+      "held": {
+        "request-0": 33
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          760,
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 33
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 33
+      },
+      "held": {
+        "request-0": 35
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          314,
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 35
+      }
+    },
+    {
+      "plan": {
+        "request-0": 2
+      },
+      "before": {
+        "request-0": 35
+      },
+      "held": {
+        "request-0": 37
+      },
+      "drafts": {
+        "request-0": [
+          -1
+        ]
+      },
+      "emitted": {
+        "request-0": [
+          369
+        ]
+      },
+      "after": {}
+    }
+  ],
+  "results": [
+    {
+      "prompt": "The capital of France is",
+      "ids": [
+        760,
+        6511,
+        314,
+        9338,
+        369
+      ],
+      "outputs": [
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369,
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369,
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369,
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369
+      ],
+      "text": " Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is"
+    }
+  ],
+  "proposer": "AscendMTPSpeculator",
+  "vocab": {
+    "198": "\n",
+    "11751": " Paris",
+    "9338": " France",
+    "13": ".",
+    "6511": " capital",
+    "369": " is",
+    "760": "The",
+    "314": " of"
+  }
+}

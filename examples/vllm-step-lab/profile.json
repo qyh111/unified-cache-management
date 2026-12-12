@@ -1,0 +1,231 @@
+{
+  "mode": "profile",
+  "model": "Qwen3-0.6B",
+  "runner": "NPUModelRunner",
+  "scheduler": "BalanceScheduler",
+  "steps": [],
+  "samples": [
+    [
+      60.605571,
+      53.272348,
+      53.307288,
+      53.452309,
+      53.541649,
+      53.509159
+    ],
+    [
+      60.46012,
+      53.344639,
+      53.404238,
+      53.916581,
+      53.593639,
+      53.853491
+    ],
+    [
+      60.549311,
+      53.392248,
+      55.066386,
+      54.594854,
+      53.69357,
+      54.138562
+    ],
+    [
+      61.167253,
+      53.378839,
+      53.508299,
+      53.478889,
+      53.80189,
+      53.74003
+    ],
+    [
+      60.698631,
+      53.572079,
+      53.66144,
+      53.614349,
+      53.64569,
+      54.051101
+    ]
+  ],
+  "spans": [
+    {
+      "name": "schedule",
+      "start": 0.893674,
+      "end": 1.042864
+    },
+    {
+      "name": "prepare_inputs",
+      "start": 4.063958,
+      "end": 5.356734
+    },
+    {
+      "name": "prepare_attn",
+      "start": 5.363904,
+      "end": 5.646745
+    },
+    {
+      "name": "execute_model",
+      "start": 1.060344,
+      "end": 60.709441
+    },
+    {
+      "name": "sample_tokens",
+      "start": 60.773881,
+      "end": 62.098287
+    },
+    {
+      "name": "update_from_output",
+      "start": 62.203458,
+      "end": 62.267498
+    },
+    {
+      "name": "schedule",
+      "start": 62.339548,
+      "end": 62.430579
+    },
+    {
+      "name": "prepare_inputs",
+      "start": 62.612839,
+      "end": 63.841725
+    },
+    {
+      "name": "prepare_attn",
+      "start": 63.847975,
+      "end": 64.132516
+    },
+    {
+      "name": "execute_model",
+      "start": 62.445119,
+      "end": 114.424251
+    },
+    {
+      "name": "sample_tokens",
+      "start": 114.489131,
+      "end": 115.788847
+    },
+    {
+      "name": "update_from_output",
+      "start": 115.887497,
+      "end": 115.932488
+    },
+    {
+      "name": "schedule",
+      "start": 115.987988,
+      "end": 116.077658
+    },
+    {
+      "name": "prepare_inputs",
+      "start": 116.256729,
+      "end": 117.493234
+    },
+    {
+      "name": "prepare_attn",
+      "start": 117.499495,
+      "end": 117.782806
+    },
+    {
+      "name": "execute_model",
+      "start": 116.091228,
+      "end": 168.03627
+    },
+    {
+      "name": "sample_tokens",
+      "start": 168.09848,
+      "end": 169.399896
+    },
+    {
+      "name": "update_from_output",
+      "start": 169.500857,
+      "end": 169.545697
+    },
+    {
+      "name": "schedule",
+      "start": 169.602037,
+      "end": 169.691778
+    },
+    {
+      "name": "prepare_inputs",
+      "start": 169.868168,
+      "end": 171.119894
+    },
+    {
+      "name": "prepare_attn",
+      "start": 171.126214,
+      "end": 171.408755
+    },
+    {
+      "name": "execute_model",
+      "start": 169.705228,
+      "end": 221.68552
+    },
+    {
+      "name": "sample_tokens",
+      "start": 221.74827,
+      "end": 223.062416
+    },
+    {
+      "name": "update_from_output",
+      "start": 223.141366,
+      "end": 223.185037
+    },
+    {
+      "name": "schedule",
+      "start": 223.241817,
+      "end": 223.331127
+    },
+    {
+      "name": "prepare_inputs",
+      "start": 223.510278,
+      "end": 224.748344
+    },
+    {
+      "name": "prepare_attn",
+      "start": 224.754744,
+      "end": 225.036875
+    },
+    {
+      "name": "execute_model",
+      "start": 223.345237,
+      "end": 275.43088
+    },
+    {
+      "name": "sample_tokens",
+      "start": 275.49834,
+      "end": 276.833846
+    },
+    {
+      "name": "update_from_output",
+      "start": 276.938837,
+      "end": 276.985337
+    },
+    {
+      "name": "schedule",
+      "start": 277.046807,
+      "end": 277.141878
+    },
+    {
+      "name": "prepare_inputs",
+      "start": 277.323538,
+      "end": 278.599684
+    },
+    {
+      "name": "prepare_attn",
+      "start": 278.605994,
+      "end": 278.891155
+    },
+    {
+      "name": "execute_model",
+      "start": 277.156068,
+      "end": 329.358531
+    },
+    {
+      "name": "sample_tokens",
+      "start": 329.423341,
+      "end": 330.758997
+    },
+    {
+      "name": "update_from_output",
+      "start": 330.859577,
+      "end": 330.953338
+    }
+  ]
+}

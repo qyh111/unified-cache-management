@@ -1,0 +1,703 @@
+{
+  "mode": "reference",
+  "model": "Qwen3.5-0.8B",
+  "runner": "NPUModelRunner",
+  "scheduler": "BalanceScheduler",
+  "steps": [
+    {
+      "plan": {
+        "request-0": 5
+      },
+      "before": {
+        "request-0": 0
+      },
+      "held": {
+        "request-0": 5
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 5
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 5
+      },
+      "held": {
+        "request-0": 6
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          13
+        ]
+      },
+      "after": {
+        "request-0": 6
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 6
+      },
+      "held": {
+        "request-0": 7
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          198
+        ]
+      },
+      "after": {
+        "request-0": 7
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 7
+      },
+      "held": {
+        "request-0": 8
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          760
+        ]
+      },
+      "after": {
+        "request-0": 8
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 8
+      },
+      "held": {
+        "request-0": 9
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 9
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 9
+      },
+      "held": {
+        "request-0": 10
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          314
+        ]
+      },
+      "after": {
+        "request-0": 10
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 10
+      },
+      "held": {
+        "request-0": 11
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 11
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 11
+      },
+      "held": {
+        "request-0": 12
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          369
+        ]
+      },
+      "after": {
+        "request-0": 12
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 12
+      },
+      "held": {
+        "request-0": 13
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 13
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 13
+      },
+      "held": {
+        "request-0": 14
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          13
+        ]
+      },
+      "after": {
+        "request-0": 14
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 14
+      },
+      "held": {
+        "request-0": 15
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          198
+        ]
+      },
+      "after": {
+        "request-0": 15
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 15
+      },
+      "held": {
+        "request-0": 16
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          760
+        ]
+      },
+      "after": {
+        "request-0": 16
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 16
+      },
+      "held": {
+        "request-0": 17
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 17
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 17
+      },
+      "held": {
+        "request-0": 18
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          314
+        ]
+      },
+      "after": {
+        "request-0": 18
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 18
+      },
+      "held": {
+        "request-0": 19
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 19
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 19
+      },
+      "held": {
+        "request-0": 20
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          369
+        ]
+      },
+      "after": {
+        "request-0": 20
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 20
+      },
+      "held": {
+        "request-0": 21
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 21
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 21
+      },
+      "held": {
+        "request-0": 22
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          13
+        ]
+      },
+      "after": {
+        "request-0": 22
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 22
+      },
+      "held": {
+        "request-0": 23
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          198
+        ]
+      },
+      "after": {
+        "request-0": 23
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 23
+      },
+      "held": {
+        "request-0": 24
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          760
+        ]
+      },
+      "after": {
+        "request-0": 24
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 24
+      },
+      "held": {
+        "request-0": 25
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 25
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 25
+      },
+      "held": {
+        "request-0": 26
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          314
+        ]
+      },
+      "after": {
+        "request-0": 26
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 26
+      },
+      "held": {
+        "request-0": 27
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 27
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 27
+      },
+      "held": {
+        "request-0": 28
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          369
+        ]
+      },
+      "after": {
+        "request-0": 28
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 28
+      },
+      "held": {
+        "request-0": 29
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          11751
+        ]
+      },
+      "after": {
+        "request-0": 29
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 29
+      },
+      "held": {
+        "request-0": 30
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          13
+        ]
+      },
+      "after": {
+        "request-0": 30
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 30
+      },
+      "held": {
+        "request-0": 31
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          198
+        ]
+      },
+      "after": {
+        "request-0": 31
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 31
+      },
+      "held": {
+        "request-0": 32
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          760
+        ]
+      },
+      "after": {
+        "request-0": 32
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 32
+      },
+      "held": {
+        "request-0": 33
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          6511
+        ]
+      },
+      "after": {
+        "request-0": 33
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 33
+      },
+      "held": {
+        "request-0": 34
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          314
+        ]
+      },
+      "after": {
+        "request-0": 34
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 34
+      },
+      "held": {
+        "request-0": 35
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          9338
+        ]
+      },
+      "after": {
+        "request-0": 35
+      }
+    },
+    {
+      "plan": {
+        "request-0": 1
+      },
+      "before": {
+        "request-0": 35
+      },
+      "held": {
+        "request-0": 36
+      },
+      "drafts": {},
+      "emitted": {
+        "request-0": [
+          369
+        ]
+      },
+      "after": {}
+    }
+  ],
+  "results": [
+    {
+      "prompt": "The capital of France is",
+      "ids": [
+        760,
+        6511,
+        314,
+        9338,
+        369
+      ],
+      "outputs": [
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369,
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369,
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369,
+        11751,
+        13,
+        198,
+        760,
+        6511,
+        314,
+        9338,
+        369
+      ],
+      "text": " Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is"
+    }
+  ],
+  "vocab": {
+    "198": "\n",
+    "11751": " Paris",
+    "9338": " France",
+    "13": ".",
+    "6511": " capital",
+    "369": " is",
+    "760": "The",
+    "314": " of"
+  }
+}

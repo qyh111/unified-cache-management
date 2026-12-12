@@ -1,0 +1,142 @@
+[
+  {
+    "name": "aclnnMatmul_MatMulCommon_MatMulV2",
+    "us": 8361.683999999996,
+    "calls": 678
+  },
+  {
+    "name": "aclnnFusedInferAttentionScoreV3_FusedInferAttentionScore_FusedInferAttentionScore",
+    "us": 3578.9969999999994,
+    "calls": 168
+  },
+  {
+    "name": "RmsNorm",
+    "us": 2266.8040000000005,
+    "calls": 342
+  },
+  {
+    "name": "AddRmsNormBias",
+    "us": 624.7560000000004,
+    "calls": 336
+  },
+  {
+    "name": "SwiGlu",
+    "us": 522.8720000000001,
+    "calls": 168
+  },
+  {
+    "name": "_triton_rope",
+    "us": 465.35300000000007,
+    "calls": 168
+  },
+  {
+    "name": "_categorical_sample_kernel",
+    "us": 455.35,
+    "calls": 6
+  },
+  {
+    "name": "aclnnScatterPaKvCache_ScatterPaKvCache_ScatterPaKvCache",
+    "us": 279.9689999999999,
+    "calls": 168
+  },
+  {
+    "name": "aclnnIndex_IndexAiCore_Index",
+    "us": 144.66299999999998,
+    "calls": 18
+  },
+  {
+    "name": "aclnnInplaceCopy_SliceAiCore_Slice",
+    "us": 100.54100000000001,
+    "calls": 58
+  },
+  {
+    "name": "aclnnContiguous_SliceAiCore_Slice",
+    "us": 94.90100000000001,
+    "calls": 56
+  },
+  {
+    "name": "_categorical_prepare_mass_kernel",
+    "us": 47.182,
+    "calls": 6
+  },
+  {
+    "name": "aclnnEmbedding_GatherV2AiCore_GatherV2",
+    "us": 40.941,
+    "calls": 6
+  },
+  {
+    "name": "aclnnArange_ArangeAiCore_Range",
+    "us": 40.001,
+    "calls": 6
+  },
+  {
+    "name": "aclnnIndex_IndexCheck_IndexCheck",
+    "us": 37.521,
+    "calls": 18
+  },
+  {
+    "name": "aclnnIndexSelect_GatherV3AiCore_GatherV3",
+    "us": 32.260999999999996,
+    "calls": 12
+  },
+  {
+    "name": "_compute_slot_mappings_kernel",
+    "us": 21.32,
+    "calls": 6
+  },
+  {
+    "name": "aclnnRepeat_TileAiCore_Tile",
+    "us": 19.441000000000003,
+    "calls": 12
+  },
+  {
+    "name": "aclnnInplaceFillScalar_FillAiCore_Fill",
+    "us": 13.719999999999999,
+    "calls": 12
+  },
+  {
+    "name": "_post_update_kernel",
+    "us": 13.2,
+    "calls": 6
+  },
+  {
+    "name": "_prepare_pos_seq_lens_kernel",
+    "us": 10.7,
+    "calls": 6
+  },
+  {
+    "name": "_gather_block_tables_kernel",
+    "us": 10.180000000000001,
+    "calls": 6
+  },
+  {
+    "name": "_get_num_sampled_and_rejected_kernel",
+    "us": 10.1,
+    "calls": 6
+  },
+  {
+    "name": "_combine_sampled_and_draft_tokens_kernel",
+    "us": 7.4799999999999995,
+    "calls": 6
+  },
+  {
+    "name": "aclnnInplaceZero_ZerosLikeAiCore_ZerosLike",
+    "us": 7.421,
+    "calls": 6
+  },
+  {
+    "name": "aclnnInplaceCopy_CastAiCore_Cast",
+    "us": 6.18,
+    "calls": 6
+  },
+  {
+    "name": "_apply_write_kernel",
+    "us": 5.321,
+    "calls": 4
+  },
+  {
+    "name": "_prepare_prefill_inputs_kernel",
+    "us": 1.94,
+    "calls": 1
+  }
+]
