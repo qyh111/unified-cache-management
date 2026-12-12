@@ -120,10 +120,146 @@ footer a{overflow-wrap:anywhere}
   header{padding-top:15px}.bar{letter-spacing:.6px}button{min-height:40px}
   .panel{padding:12px}.flow b,td{font-size:13px}
 }
+
+/* The lab and the seven chapters share one offline document. */
+#lab[hidden],body.lab-open>header,body.lab-open>main{display:none}
+#lab{width:min(1200px,94%);margin:auto;padding:20px 0 40px;--accent:#087866;--mist:#edf4f3;font-variant-numeric:tabular-nums}
+#lab *{min-width:0}
+#lab button{font-size:14px;line-height:1.45;padding:7px 12px;font-weight:500}
+#lab button:disabled{cursor:default;opacity:.44}
+#lab button:focus-visible,#lab input:focus-visible,#lab select:focus-visible{outline:3px solid #da8a3c;outline-offset:2px}
+#lab .primary,.enter-lab{color:white;background:var(--accent,#087866);border-color:transparent}
+#lab .primary:hover,.enter-lab:hover{background:#035f51}
+#lab :is(.lineup,.between){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#lab .between{justify-content:space-between}
+#lab h1{font-size:28px;margin:0;letter-spacing:-.6px}
+#lab h2{font-size:17px}
+#lab .brand{font-weight:650;font-size:15px;gap:12px}
+#lab .brand i{width:27px;height:27px;display:inline-block;border-radius:7px;background:linear-gradient(120deg,#113b41 36%,transparent 37% 43%,#0a826f 44% 67%,transparent 68% 74%,#52bca6 75%)}
+#lab .headbar{padding-bottom:15px;border-bottom:1px solid var(--line)}
+#lab .hero{padding:20px 0 17px}
+#lab .modes{background:#e3ebed;border-radius:10px;padding:4px;gap:3px}
+#lab .modes button{border:0;color:#49636d;background:transparent;padding-inline:18px}
+#lab .modes button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #142f3820;font-weight:600}
+#lab .desk{display:grid;grid-template-columns:286px minmax(0,1fr);gap:16px;align-items:start}
+#lab .paper{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+#lab .stack{display:grid;gap:14px}
+#lab aside .fieldset+ .fieldset{border-top:1px solid #e3eaed;padding-top:15px;margin-top:15px}
+#lab :is(.config,.status){display:grid;gap:10px}
+#lab .config{margin-top:12px}
+#lab label,#lab .label{font-size:13px;color:#415e69}
+#lab input,#lab select{background:#fafcfc;border:1px solid #ceddde;border-radius:7px;padding:7px;color:var(--ink);font:inherit;min-width:0;max-width:100%;width:100%;accent-color:var(--accent)}
+#lab select{font-size:14px}
+#lab label.lineup{font-size:14px;color:var(--ink);justify-content:space-between}
+#lab input[type=checkbox]{width:30px;height:18px;margin:0;cursor:pointer}
+#lab .limits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lab .limits input{margin-top:4px}
+#lab .formrow{display:grid;grid-template-columns:24px 1fr 1fr 25px;align-items:center;gap:7px;font-size:14px}
+#lab .formrow button{padding:2px;background:transparent;font-size:18px;color:var(--soft);border:0}
+#lab .edit{border:0;color:var(--a);font-size:13px;padding:3px 0;background:none}
+#lab .prompt{display:grid;gap:8px;margin:11px 0 5px}
+#lab .id{display:inline-grid;place-items:center;color:var(--hue);background:var(--tint);width:25px;height:25px;border-radius:6px;font:600 14px/1 monospace}
+#lab .r0{--hue:#077965;--tint:#dbf3eb}
+#lab .r1{--hue:#425cbd;--tint:#e8ecff}
+#lab .r2{--hue:#aa5c0b;--tint:#fff0d8}
+#lab .r3{--hue:#8e4897;--tint:#f6e8f8}
+#lab .r4{--hue:#265c7a;--tint:#dceef6}
+#lab .r5{--hue:#a33559;--tint:#fbe1ed}
+#lab .play{background:#12343d;color:white;padding:16px 19px;border-radius:13px}
+#lab .play small{color:#bbd5d7;font-size:13px}
+#lab .play strong{font:600 23px/1.3 ui-monospace,monospace}
+#lab .play button{color:white;border:1px solid #58757c;background:#254750}
+#lab .play .go{background:#97efd4;color:#0b4036;border-color:transparent;font-weight:650}
+#lab .play button:hover{border-color:white}
+#lab .play .ticks{display:flex;gap:4px;margin-top:14px}
+#lab .ticks button{flex:1;border:none;height:14px;background:linear-gradient(#48616a,#48616a) center/100% 6px no-repeat;border-radius:3px;padding:0;min-height:0}
+#lab .ticks button.done{background-image:linear-gradient(#53b9a1,#53b9a1)}
+#lab .ticks button[aria-current=true],#lab .ticks button:hover{background-image:linear-gradient(#aeffe8,#aeffe8);background-size:100% 10px}
+#lab .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 16px}
+#lab .stages button{padding:10px;text-align:left;background:#f3f6f8;border:1px solid transparent}
+#lab .stages button small{font-size:12px;display:block;margin-bottom:5px}
+#lab .stages button[aria-pressed=true]{background:#e5f6f0;border-color:#429886;color:#065a4d}
+#lab .stages button[aria-pressed=true] small{color:#156b5e}
+#lab .stages button:hover{border-color:#6b9c93}
+#lab .note{background:#eff7f5;color:#214f49;border-radius:9px;padding:11px 13px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+#lab .warn{color:#8d4611;background:#fff4e4}
+#lab .reqline{display:grid;grid-template-columns:26px minmax(74px,.95fr) minmax(100px,3fr) minmax(85px,1fr) minmax(75px,1fr);align-items:center;gap:8px;margin-top:11px;font-size:14px}
+#lab .reqline small{font-size:12px}
+#lab .cellstrip{display:flex;gap:2px}
+#lab .cellstrip i{height:19px;border-radius:2px;background:#edf1f3;flex:1}
+#lab .filled{background:var(--hue)!important}
+#lab .cache{background:repeating-linear-gradient(-45deg,var(--hue) 0 2px,var(--tint) 2px 5px)!important}
+#lab .old{background:var(--tint)!important;box-shadow:inset 0 -3px 0 var(--hue)}
+#lab .reject{background:repeating-linear-gradient(45deg,#fbdad4 0 4px,#b63e29 4px 6px)!important}
+#lab .legend{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+#lab .legend i{width:12px;height:12px;display:inline-block;vertical-align:-1px;margin-right:4px;border-radius:3px;background:#e5ecee}
+#lab .memory{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:7px;margin:13px 0}
+#lab .memory button{padding:7px;background:#f6f8fa;text-align:left;color:var(--soft);font-size:12px;white-space:nowrap}
+#lab .memory button.used{background:white;color:var(--hue);border-color:#c9d6dc}
+#lab .memory button.chosen,#lab .memory button:hover{outline:2px solid var(--hue,var(--a));outline-offset:-1px}
+#lab .memory .cellstrip{margin-top:5px}
+#lab .memory i{height:14px}
+#lab .rack{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+#lab .rack button{background:var(--tint);color:var(--hue);border:0;padding:6px 9px;font:13px/1.6 ui-monospace,monospace}
+#lab .rack button.chosen{outline:2px solid var(--hue);outline-offset:-1px}
+#lab .rack button b{display:block}
+#lab .tensor{display:grid;gap:7px;border-left:3px solid var(--accent);padding-left:11px;margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+#lab code{white-space:normal;overflow-wrap:anywhere}
+#lab .trace{padding:12px 0;overflow-wrap:anywhere;font-size:14px}
+#lab .trace b{color:var(--a);background:var(--ap);border-radius:5px;padding:3px}
+#lab .scratch{margin-top:14px;border-top:1px solid var(--line);padding-top:13px;font-size:14px;overflow-wrap:anywhere}
+#lab summary{font-size:14px}
+#lab details{font-size:14px;overflow-wrap:anywhere}
+#lab .error{color:#ac351f;overflow-wrap:anywhere}
+#lab .source{font-size:13px;color:var(--soft);padding:0 3px;overflow-wrap:anywhere}
+#lab .full{width:100%}
+#lab input[type=file]{font-size:13px;padding:10px 6px}
+#lab .compact{display:none}
+@media(max-width:970px){
+  #lab .desk{grid-template-columns:238px minmax(0,1fr);gap:10px}
+  #lab .paper{padding:12px}
+  #lab .stages{grid-template-columns:repeat(2,1fr)}
+  #lab .reqline{grid-template-columns:25px 1fr 1fr 1fr}
+  #lab .reqline .cellstrip{grid-column:1/-1;grid-row:2}
+  #lab .reqline .hide-small{display:none}
+}
+@media(max-width:750px){
+  #lab .desk{display:block}
+  #lab aside{margin-bottom:10px}
+  #lab .compact{display:inline-block}
+  #lab aside:not(.expanded) .settings{display:none}
+  #lab .hero{padding:12px 0;gap:12px}
+  #lab .hero p{display:none}
+  #lab h1{font-size:23px}
+  #lab .modes button{padding-inline:10px}
+  #lab .play{padding:12px}
+  #lab .stages button{padding:8px}
+  #lab button{padding:7px 9px}
+  #lab .brand small{display:none}
+  #lab .ticks{gap:2px}
+  #lab .paper{padding:12px}
+  #lab .stack{gap:10px}
+  #lab input,#lab select{font-size:16px}
+  #lab .formrow{grid-template-columns:25px 1fr 1fr 32px}
+  #lab button:not(.ticks button){min-height:38px}
+}
+
+#lab .fieldset{display:block}
+#lab .memory .cellstrip{display:flex}
+#lab .memory button{white-space:normal;overflow-wrap:anywhere}
+#lab .reqline .cellstrip{gap:min(2px,.32%)}
+#lab .cellstrip i{min-width:0}
+#lab .ticks button{min-width:0}
+#lab .lineup{overflow-wrap:anywhere}
+#lab .stages button{overflow-wrap:anywhere}
+#lab :is(.paper,.note,.status){overflow-wrap:anywhere}
+#lab .memory button.used{background:color-mix(in srgb,var(--tint) 30%,white)}
+#lab .play input{height:15px;padding:0;margin-top:12px}
 </style>
+<div id="lab" hidden></div>
 <header>
 <div class="around"><div class="bar">ASCEND 910B3　/　vLLM 0.34</div><div id="progress" class="pair"></div></div>
-<h1>从一轮推理到性能分析</h1>
+<div class="around"><h1>从一轮推理到性能分析</h1><button class="enter-lab" onclick="location.hash='lab'">推理实验台 →</button></div>
 <p class="sub">先看第 2 步，再沿着同一条请求看调度、计算和回写。每节末尾有一道自测，答完可以直接跳到下一节。</p>
 <nav id="nav" aria-label="章节"></nav>
 </header>
@@ -487,7 +623,608 @@ Object.assign(state,{section:0,query:4,head:0,round:4,story:1,measure:0,case:0})
 const answers={};
 const memoryKey='ascend-vllm-step-lab-v1';
 try{Object.assign(answers,JSON.parse(localStorage.getItem(memoryKey)||'{}'))}catch{}
+
+// A small FCFS model. Keep device writes, scheduler accounting and output separate.
+const lab = document.getElementById('lab');
+const examples = [
+  {title:'前缀命中与分块预填', budget:8, pool:10, requests:[[9,8],[11,0],[5,0]]},
+  {title:'异步调度与在途请求', budget:8, pool:8, requests:[[5,0],[9,0]], async:true, start:1, stage:3},
+  {title:'三草稿验证与回退', budget:8, pool:6, requests:[[8,0]], spec:true, start:1, stage:2},
+  {title:'显存不足与抢占', budget:10, pool:4, requests:[[5,0],[5,0]], start:4, stage:0},
+  {title:'图模式与补齐', budget:8, pool:8, requests:[[5,0],[5,0],[5,0]], graph:true, start:2, stage:1}
+];
+const labState = {mode:'sim', preset:0, trace:'async', expanded:false};
+const labNames = 'ABCDEF';
+const outputLimit = 6;
+const labBlockSize = 4;
+const owner = i => '<span class="id r'+i+'">'+labNames[i]+'</span>';
+const numbers = a => '['+a.join(', ')+']';
+
+function simulate(config){
+  const {budget, pool, requests, spec, accept, graph} = config;
+  const queue = requests.map(([prompt,hit],i)=>({
+    i, prompt, hit:Math.floor(Math.min(hit,prompt-1)/labBlockSize)*labBlockSize,
+    generated:0, valid:0, blocks:[], done:false
+  }));
+  const free = Array.from({length:pool},(_,i)=>i+1);
+  const frames = [];
+  while(queue.some(r=>!r.done)){
+    const changes = [];
+    const entries = queue.map(r=>({i:r.i, prompt:r.prompt, before:r.valid, end:r.valid,
+      held:r.valid, generated:r.generated, n:0, drafts:0, rejected:0, output:0,
+      status:r.done?'已完成':'等待', blocks:[...r.blocks], hit:r.valid?r.hit:0}));
+    const rows = [];
+    let remaining = budget;
+    const active = queue.filter(r=>r.blocks.length);
+    const waiting = queue.filter(r=>!r.done && !r.blocks.length);
+    const evicted = new Set();
+    for(const r of [...active,...waiting]){
+      if(!remaining || evicted.has(r)) break;
+      const e = entries[r.i];
+      const start = r.valid || r.hit;
+      const missing = r.prompt+r.generated-start;
+      const decode = r.generated>0 && missing===1;
+      const drafts = spec && decode ? Math.min(3, outputLimit-r.generated-1, remaining-1) : 0;
+      const n = Math.min(missing+drafts,remaining);
+      const demand = Math.ceil((start+n)/labBlockSize);
+      if(demand>pool){
+        e.status='容量不足';
+        changes.push(labNames[r.i]+' 单独也需要 '+demand+' 块，当前只有 '+pool+' 块。增大块池后重试。');
+        break;
+      }
+      // A running request can reclaim only a later, unscheduled request's blocks.
+      while(demand>r.blocks.length+free.length && r.blocks.length && active.at(-1)!==r){
+        const victim = active.pop();
+        free.push(...victim.blocks);
+        evicted.add(victim);
+        victim.blocks=[];
+        victim.valid=0;
+        Object.assign(entries[victim.i],{status:'被抢占',blocks:[],end:0,held:0,hit:0});
+        changes.push(labNames[r.i]+' 需要扩块，抢占 '+labNames[victim.i]+'。后者保留已生成文本，下次从前缀恢复并重算。');
+      }
+      if(demand>r.blocks.length+free.length){
+        e.status='等空块';
+        changes.push(labNames[r.i]+' 还需 '+(demand-r.blocks.length)+' 块，当前空闲 '+free.length+' 块。');
+        break;
+      }
+      while(r.blocks.length<demand) r.blocks.push(free.shift());
+      const held = start+n;
+      const output = n<missing ? 0 : 1+Math.min(accept,drafts);
+      const rejected = drafts ? drafts+1-output : 0;
+      Object.assign(e,{before:start,n,drafts,held,output,rejected,end:held-rejected,hit:r.hit,
+        status:drafts?'投机验证':decode?'解码':r.generated?'重算':output?'预填完成':'分块预填',
+        blocks:[...r.blocks]});
+      for(let pos=start;pos<held;pos++){
+        const block = r.blocks[Math.floor(pos/labBlockSize)];
+        rows.push({i:r.i,pos,block,slot:block*labBlockSize+pos%labBlockSize,
+          draft:pos>=start+missing,reject:pos>=e.end});
+      }
+      remaining-=n;
+      r.generated+=output;
+      r.valid=e.end;
+      r.done=r.generated===outputLimit;
+      e.finish=r.done;
+    }
+    const full = graph && rows.length>0 && entries.every(e=>!e.n || e.status==='解码');
+    const padded = full ? 2**Math.ceil(Math.log2(rows.length)) : rows.length;
+    const frame = {entries,rows,padded,mode:full?'FULL':'NONE',changes,blockSize:labBlockSize,
+      pool:Array.from({length:pool},(_,i)=>i+1),step:frames.length+1};
+    frames.push(frame);
+    if(!rows.length) break;
+    for(const r of queue){
+      if(!r.done) continue;
+      free.push(...r.blocks);
+      r.blocks=[];
+    }
+  }
+  // Overlay a depth-two CPU queue. Drain before rollback dependencies and reuse.
+  const events=[];
+  let previous;
+  for(const frame of frames){
+    if(!frame.rows.length) break;
+    const overlap = previous && config.async &&
+      !previous.entries.some(e=>e.finish || e.rejected) &&
+      !frame.entries.some(e=>e.status==='被抢占');
+    if(previous && !overlap) events.push(previous.update);
+    const schedule = {event:'schedule',step:frame.step,state:{}};
+    const update = {event:'update',step:frame.step,state:{}};
+    for(const e of frame.entries){
+      if(e.status==='已完成') continue;
+      const last = overlap && previous.entries[e.i];
+      const placeholders = config.async && e.output ? e.drafts+1 : 0;
+      schedule.state[e.i]=[e.held,e.n+(last?last.n:0),placeholders+(last?.output?last.drafts+1:0)];
+      if(!e.finish) update.state[e.i]=[e.end,0,0];
+      if(last) previous.update.state[e.i]=[e.held,e.n,placeholders];
+    }
+    events.push(schedule);
+    if(overlap) events.push(previous.update);
+    frame.schedule=schedule;
+    frame.update=update;
+    previous=frame;
+  }
+  if(previous) events.push(previous.update);
+  return {frames,events};
+}
+
+// capture.py emits one block ID per request, so only single-block traces can be mapped.
+function parseCapture(record){
+  const fail = message=>{throw Error(message)};
+  const list = (a,n)=>Array.isArray(a) && a.length===n;
+  const natural = x=>Number.isSafeInteger(x) && x>=0;
+  const vector = (a,n)=>list(a,n) && a.every(natural);
+  const {block_size:size,steps,events,mode}=record;
+  if(!['sync','async','graph'].includes(mode) || !natural(size) || !size ||
+     !Array.isArray(steps) || !steps.length || steps.length>256 || !Array.isArray(events))
+    fail('请选择 capture.py 生成的 sync、async 或 graph JSON。');
+  const ids = [...new Set(steps.flatMap(s=>s.reqs||[]))];
+  if(!ids.length || ids.length>6 || ids.some(id=>typeof id!=='string' || !id.length))
+    fail('回放支持 1 到 6 条请求。');
+  const frames=[];
+  for(const [index,s] of steps.entries()){
+    if(s.step!==index+1) fail('step 编号需要从 1 连续递增。');
+    if(!s.ids && !Object.keys(s.plan).length) continue;
+    const n=s.ids.length, k=s.reqs.length;
+    const bad=()=>fail('第 '+s.step+' 轮缺少张量或 shape、位置、槽位不一致。请检查单块采集记录。');
+    if(!n || n>1024 || !k || new Set(s.reqs).size!==k || !vector(s.ids,n) ||
+       !vector(s.slots,n) || !vector(s.positions,n) || !vector(s.starts,k+1) ||
+       s.starts[0]!==0 || s.starts[k]!==n || !vector(s.blocks,k) || !vector(s.indices,k) ||
+       !vector(s.mapping,k) || !vector(s.sampled,k) || !vector(s.hidden,2) ||
+       !vector(s.logits,2) || !natural(s.padded) || s.padded<n || s.hidden[0]!==s.padded ||
+       s.logits[0]!==k || typeof s.mode!=='string' || s.mode.length>40 ||
+       !list(s.top,k) || !list(s.scores,k)) bad();
+    const rows=[];
+    const entries=s.reqs.map((rid,j)=>{
+      const i=ids.indexOf(rid), lo=s.starts[j], hi=s.starts[j+1], before=s.positions[lo];
+      if(hi<=lo || hi-lo!==s.plan[rid] || s.indices[j]!==hi-1 || !vector(s.top[j],3) ||
+        !list(s.scores[j],3) || !s.scores[j].every(Number.isFinite)) bad();
+      const block=s.blocks[j];
+      for(let row=lo;row<hi;row++){
+        const pos=s.positions[row];
+        if(pos!==before+row-lo || pos>=size || s.slots[row]!==block*size+pos) bad();
+        rows.push({i,pos,block,slot:s.slots[row],token:s.ids[row]});
+      }
+      return {i,n:hi-lo,before,held:before+hi-lo,end:before+hi-lo,blocks:[block],
+        status:before?'解码':'预填',output:1,hit:0,drafts:0,rejected:0};
+    });
+    frames.push({step:s.step,rows,entries,mode:s.mode,padded:s.padded,blockSize:size,
+      pool:s.blocks,raw:s,changes:[]});
+  }
+  const timeline=events.map(e=>{
+    if(!['schedule','update'].includes(e.event) || !natural(e.step) || !steps[e.step-1])
+      fail('事件序列不完整。');
+    const state={};
+    ids.forEach((id,i)=>{
+      if(!Object.hasOwn(e.state,id)) return;
+      if(!vector(e.state[id],3)) fail('请求计数应包含进度、在途和占位。');
+      state[i]=e.state[id];
+    });
+    return {event:e.event,step:e.step,state};
+  });
+  for(const frame of frames){
+    frame.schedule=timeline.find(e=>e.step===frame.step && e.event==='schedule');
+    frame.update=timeline.find(e=>e.step===frame.step && e.event==='update');
+    if(!frame.schedule || !frame.update || timeline.indexOf(frame.update)<timeline.indexOf(frame.schedule) ||
+       frame.entries.some(e=>!frame.schedule.state[e.i]))
+      fail('执行轮缺少配对的 schedule 和 update。');
+  }
+  return {frames,events:timeline,mode};
+}
+
+
+function chooseExample(index){
+  const preset=examples[index];
+  labState.preset=index;
+  labState.config={async:false,spec:false,graph:false,accept:1,...structuredClone(preset)};
+  labState.model=simulate(labState.config);
+  selectRound(preset.start||0,preset.stage||0);
+}
+function selectRound(index,stage=labState.stage){
+  const s=labState;
+  s.index=Math.max(0,Math.min(index,s.model.frames.length-1));
+  s.stage=stage;
+  s.row=0;
+  s.block=null;
+  s.tensor='positions';
+  s.prediction=null;
+}
+function chooseTrace(key){
+  labState.trace=key;
+  labState.model=key==='file'?labState.imported:parseCapture(data[key]);
+  selectRound(1,1);
+}
+function optionList(list,value){
+  return list.map(([id,title])=>`<option value="${id}" ${id===value?'selected':''}>${title}</option>`).join('');
+}
+function requestSettings(){
+  const config=labState.config;
+  const input=(label,key,value,min,max)=>`<input type="number" aria-label="${label}" data-field="${key}" value="${value}" min="${min}" max="${max}" required>`;
+  const toggle=(key,label)=>`<label class="lineup">${label}<input type="checkbox" data-field="${key}" ${config[key]?'checked':''}></label>`;
+  const rows=config.requests.map(([length,hits],i)=>`
+    <div class="formrow">${owner(i)}
+      ${input(labNames[i]+' 提示长度','prompt'+i,length,1,64)}
+      ${input(labNames[i]+' 外部命中','hit'+i,hits,0,length)}
+      <button data-action="remove" data-n="${i}" aria-label="删除请求 ${labNames[i]}" ${config.requests.length===1?'disabled':''}>×</button>
+    </div>`).join('');
+  return `<div class="fieldset">
+    <div class="between"><h2>实验配置</h2><button class="edit" data-action="reset">恢复预设</button></div>
+    <div class="config"><select aria-label="场景" data-field="preset">${optionList(examples.map((e,i)=>[i,e.title]),labState.preset)}</select></div>
+    <div class="settings limits" style="margin-top:12px">
+      <label>Token 预算${input('Token 预算','budget',config.budget,1,64)}</label>
+      <label>KV 块数${input('KV 块数','pool',config.pool,1,32)}</label>
+    </div>
+    <small class="settings">每块 4 个 token，每条最多生成 6 个。</small>
+  </div>
+  <div role="alert" id="field-error" class="error"></div>
+  <div class="fieldset settings">
+    <div class="between"><h2>请求队列</h2><button data-action="add" class="edit" ${config.requests.length===6?'disabled':''}>＋ 添加请求</button></div>
+    <div class="prompt"><div class="formrow"><small>ID</small><small>提示长度</small><small>外部命中</small></div>${rows}</div>
+    <small>命中按整块向下取整，至少保留最后一个提示 token 重算。</small>
+  </div>
+  <div class="fieldset settings">
+    <h2>执行策略</h2>
+    <div class="config">
+      ${toggle('async','异步调度')}
+      ${toggle('graph','Graph 模式')}
+      ${toggle('spec','投机解码 · 最多 3 个草稿')}
+      ${config.spec?`<label>每轮最多接受<select data-field="accept">${optionList([0,1,2,3].map(n=>[n,n+' 个草稿']),config.accept)}</select></label>`:''}
+      <small>改参数会重算全部步骤，尽量保留当前轮次。</small>
+    </div>
+  </div>`;
+}
+function traceSettings(){
+  const choices=[['sync','同步 · Eager'],['async','异步 · Eager'],['graph','同步 · ACLGraph']];
+  if(labState.imported) choices.push(['file','本地导入 · '+labState.imported.mode]);
+  return `<div class="fieldset">
+    <h2>采集记录</h2>
+    <div class="config"><select aria-label="采集记录" data-field="trace">${optionList(choices,labState.trace)}</select>
+    <small>${labState.trace==='file'?'本地文件 · 按采集字段回放':'Ascend 910B3 · Qwen3-0.6B<br>TP1 · BF16 · 贪心采样 · 未启用 UCM'}</small></div>
+  </div>
+  <div class="fieldset settings">
+    <h2>导入自己的 JSON</h2>
+    <div class="config"><input type="file" id="capture-file" aria-label="导入采集记录" accept=".json,application/json">
+    <small>支持本课 capture.py 的 sync、async、graph 文件。每条请求限单块，文件 ≤ 5 MB。数据只在本页内存中读取。</small>
+    <div role="alert" id="capture-error" class="error"></div></div>
+  </div>
+  <div class="fieldset settings"><h2>建议对照</h2>
+    <p class="trace">切到「回写」，比较两种调度下第 1 轮和第 2 轮的顺序。看请求 A 的在途输入何时归零。</p>
+    <button data-next="1" data-sub="1">回到异步调度课 →</button>
+  </div>`;
+}
+
+function showLab(){
+  const s=labState;
+  const sim=s.mode==='sim';
+  lab.innerHTML=`
+    <div class="between headbar">
+      <div class="lineup brand"><i></i>vLLM on Ascend <small>／　MRV2 · 0.34</small></div>
+      <button data-next="${state.tab}" data-sub="${state.section}">七节课程 →</button>
+    </div>
+    <div class="between hero">
+      <div><h1>推理实验台</h1><p class="sub">追踪一轮调度，看看哪些 token 写入了 KV，哪些能留到下一轮。</p></div>
+      <div class="lineup modes"><button data-action="sim" aria-pressed="${sim}">参数推演</button><button data-action="real" aria-pressed="${!sim}">A2 回放</button></div>
+    </div>
+    <div class="desk">
+      <aside class="paper ${s.expanded?'expanded':''}">
+        ${sim?requestSettings():traceSettings()}
+        <button class="compact full" style="margin-top:10px" data-action="expand" aria-expanded="${s.expanded}">${s.expanded?'收起配置 ↑':sim?'展开请求与策略 ↓':'导入记录与说明 ↓'}</button>
+      </aside>
+      <div class="stack" id="lab-output"></div>
+    </div>`;
+  drawFrame();
+}
+function playback(frame){
+  const {index,model}=labState;
+  const total=model.frames.length;
+  return `<div class="play">
+    <div class="between">
+      <div class="lineup" aria-live="polite"><small>STEP</small><strong>${String(frame.step).padStart(2,'0')}</strong><small>/ ${total}　·　${frame.raw?(labState.trace==='file'?'本地记录':'A2 实测'):'教学推演'}</small></div>
+      <div class="lineup">
+        <button data-action="jump" data-n="0" ${index===0?'disabled':''}>回到开头</button>
+        <button data-action="prev" ${index===0?'disabled':''}>← 上一步</button>
+        <button class="go" data-action="next" ${index===total-1?'disabled':''}>下一步 →</button>
+      </div>
+    </div>
+    ${total<=36?`<div class="ticks">${model.frames.map((f,i)=>`<button class="${i<index?'done':''}" data-action="jump" data-n="${i}" aria-current="${index===i}" aria-label="跳到第 ${f.step} 轮" title="第 ${f.step} 轮"></button>`).join('')}</div>`:
+    `<input type="range" data-field="seek" aria-label="轮次" min="0" max="${total-1}" value="${index}">`}
+  </div>`;
+}
+
+function planView(frame){
+  const {entries,raw,rows}=frame;
+  const {budget}=labState.config;
+  const extent=Math.max(1,...entries.map(e=>Math.max(e.held,raw?0:e.prompt+e.generated)));
+  const columns=entries.map(e=>{
+    const count=e.status==='已完成'?0:raw?e.held:Math.max(e.held,e.prompt+e.generated);
+    const bars=Array.from({length:count},(_,j)=>{
+      const pos=j;
+      const cls=pos<e.hit?'cache':pos<e.before && e.blocks.length?'old':pos<e.held?'filled':'';
+      return `<i class="${cls}"></i>`;
+    }).join('');
+    return `<div class="reqline r${e.i}">${owner(e.i)}<span>${e.status}</span>
+      <div class="cellstrip" style="width:${100*count/extent}%" aria-hidden="true">${bars}</div>
+      <span class="mono">${e.n?e.before+' → '+e.held:'—'}</span><b>${e.n?'+'+e.n:'—'}</b></div>`;
+  }).join('');
+  const detail=entries.filter(e=>e.n).map(e=>{
+    if(e.drafts) return labNames[e.i]+' 用 1 个输入验证 '+e.drafts+' 个草稿';
+    if(e.n && !e.output) return labNames[e.i]+' 还差 '+(e.prompt+e.generated-e.held)+' 个输入 token，暂不输出';
+    if(e.hit && e.before===e.hit) return labNames[e.i]+' 命中 '+e.hit+' 个外部 token，只计算剩下的 '+e.n+' 个';
+    return labNames[e.i]+' 计算 '+e.n+' 行，送出末行采样';
+  });
+  return `<div class="between"><h2>本轮调度</h2><span class="tag">${raw?rows.length+' 个输入':rows.length+' / '+budget+' token'}</span></div>
+    <div class="reqline"><small>ID</small><small>状态</small><small class="hide-small">请求内位置</small><small>进度</small><small>本轮</small></div>
+    ${columns}
+    <div class="legend r0" style="margin:14px 0">
+      ${raw?'':'<span><i class="cache"></i>外部命中</span>'}
+      <span><i class="old"></i>历史 KV</span><span><i class="filled"></i>本轮输入</span>${raw?'':'<span><i></i>未计算</span>'}
+    </div>
+    <div class="note">${detail.join('。')}${detail.length?'。':''}${!raw && rows.length===budget?'本轮预算用完。':''}</div>`;
+}
+
+function tensorView(frame){
+  const {rows,raw,padded,mode}=frame;
+  const {tensor,row}=labState;
+  const picked=rows[row];
+  const starts=[0];
+  for(const e of frame.entries) if(e.n) starts.push(starts.at(-1)+e.n);
+  const tensors={
+    positions:[rows.map(r=>r.pos),'请求内的绝对位置。两条请求可以有相同的 position。',runner,1256],
+    slot_mapping:[rows.map(r=>r.slot),'每个真实输入行在这个 KV 组中的物理槽位。','vllm/vllm/v1/worker/gpu/model_runner.py',1665],
+    query_start_loc:[starts,'相邻两个边界之差，就是该请求本轮的输入行数。',runner,1256]
+  };
+  if(raw){
+    tensors.input_ids=[raw.ids,'本轮实际进入模型的 token ID。',runner,1256];
+    tensors.idx_mapping=[raw.mapping,'批内请求映射到常驻请求状态的位置。',runner,1256];
+    tensors.logits_indices=[raw.indices,'从隐藏向量中挑出要做词表投影的行。','vllm/vllm/v1/worker/gpu/model_runner.py',1729];
+  }
+  const [values,meaning,file,line]=tensors[tensor];
+  return `<div class="between"><h2>InputBatch · 点击行号查地址</h2><span class="tag">${esc(mode)} · ${padded} 行</span></div>
+    <div class="rack">${rows.map((r,j)=>`<button class="r${r.i} ${row===j?'chosen':''}" data-action="row" data-n="${j}">${labNames[r.i]} · #${j}<b>p${r.pos}</b></button>`).join('')}</div>
+    <div class="note">第 ${row} 行属于 ${labNames[picked.i]}。逻辑块 ${Math.floor(picked.pos/frame.blockSize)} → 物理块 ${picked.block}，槽位 = ${picked.block} × ${frame.blockSize} + ${picked.pos%frame.blockSize} = <b>${picked.slot}</b>。${raw?'输入 ID 为 '+picked.token+'。':''}</div>
+    <div class="lineup" style="margin-top:12px">${Object.keys(tensors).map(key=>`<button data-action="tensor" data-name="${key}" aria-pressed="${key===tensor}">${key}</button>`).join('')}</div>
+    <div class="tensor"><div><b>${tensor} [${values.length}]</b>　<code>${numbers(values)}</code></div>
+      <span>${meaning}　${source(file+'#L'+line,'源码 L'+line)}</span>
+      <small>${rows.length} 个真实输入，补齐 ${padded-rows.length} 行。${raw?'hidden_states '+numbers(raw.hidden)+'，logits '+numbers(raw.logits)+'。只采集了这两个张量的形状。':'模拟仅对纯单 token 解码使用 1、2、4、8 档位，补齐行不分配有效 KV。'}</small>
+    </div>`;
+}
+
+
+function sampleView(frame){
+  if(frame.raw){
+    const r=frame.raw;
+    const lines=frame.entries.map((e,j)=>[owner(e.i),r.indices[j],r.top[j].map((id,i)=>id+' · '+r.scores[j][i]).join('<br>'),'<b>'+r.sampled[j]+'</b>']);
+    return '<h2>从隐藏向量到新 token</h2>'+table(['请求','取行','Top 3 ID · 分数','采样 ID'],lines)+
+      '<div class="note">logits '+numbers(r.logits)+'。新采样的 ID 尚未作为输入写 KV，继续生成时会进入下一轮。</div>';
+  }
+  const descriptions=frame.entries.filter(e=>e.n).map(e=>{
+    const label=owner(e.i);
+    if(!e.output) return `<div>${label} 预填尚未完成。本轮不向用户返回 token。</div>`;
+    const result=e.drafts?`
+      <div class="lineup">${label}<b>1 个输入</b>　→
+        ${Array.from({length:e.drafts},(_,j)=>j<e.drafts-e.rejected?
+          `<span class="tag">草稿 ${j+1} ✓</span>`:`<span class="tag sim">草稿 ${j+1} ${j===e.drafts-e.rejected?'拒绝':'丢弃'}</span>`).join('')}
+      </div>
+      <div class="note">先计到 ${e.held}，减去 ${e.rejected} 个未接受的草稿，回写后有效长度为 <b>${e.end}</b>。输出 ${e.output-1} 个接受的草稿和 1 个${e.rejected?'纠正':'额外'} token。${e.rejected?'失效位置 ['+e.end+', '+e.held+') 可被重写。':''}</div>`:
+      `<div>${label} 最后一行预测出 1 个新 token。</div>`;
+    return `<div class="status">${result}<small>累计输出 ${e.generated+e.output} / ${outputLimit}。${e.finish?'请求结束，最后一个输出不再写入 KV。':'最后一个输出的 KV 要等下一次前向，写入位置是 '+e.end+'。'}</small></div>`;
+  });
+  return '<h2>采样与草稿验证</h2><div class="stack" style="margin-top:10px">'+descriptions.join('')+'</div>';
+}
+
+function updateView(frame){
+  const events=labState.model.events;
+  const start=events.indexOf(frame.schedule), end=events.indexOf(frame.update);
+  const slice=events.slice(Math.max(0,start-2),end+2);
+  const timeline=slice.map(e=>{
+    const t=(e.event==='schedule'?'排入 ':'收回 ')+e.step;
+    return e.step===frame.step?'<b>'+t+'</b>':t;
+  }).join(' → ');
+  const counters=frame.entries.filter(e=>e.n).map(e=>[owner(e.i),numbers(frame.schedule.state[e.i]),
+    frame.update.state[e.i]?numbers(frame.update.state[e.i]):'已移出']);
+  const next=events.slice(start+1,end).find(e=>e.event==='schedule');
+  return `<h2>Scheduler 的计数</h2><div class="trace">${timeline}</div>
+    <small>每组依次为 [已计入进度，在途输入，待回填输出]</small>
+    ${table(['请求','排入后','收回后'],counters)}
+    <div class="note" style="margin-top:12px">${next?'收回本轮前已经排入第 '+next.step+' 轮。计数包含其他在途工作，空调度也可能出现在序列中。':'本轮回写前没有排入下一轮。'}调度进度不能单独证明 KV 已可读，Connector 还要确认写入完成和源块生命周期。</div>
+    <small>字段依次对应 num_computed_tokens、num_in_flight_tokens、num_output_placeholders。</small>`;
+}
+
+function memoryView(frame){
+  const {blockSize,pool,entries,raw}=frame;
+  const active=entries.filter(e=>e.blocks.length);
+  const lookup=new Map();
+  for(const e of active) e.blocks.forEach((block,index)=>lookup.set(block,{e,index}));
+  const selected=labState.block ?? frame.rows[labState.row]?.block ?? pool[0];
+  const blocks=pool.map(block=>{
+    const item=lookup.get(block);
+    const e=item?.e;
+    const slots=Array.from({length:Math.min(blockSize,4)},(_,i)=>{
+      const bins=Math.min(blockSize,4);
+      const begin=item?item.index*blockSize+Math.floor(i*blockSize/bins):0;
+      const stop=item?item.index*blockSize+Math.floor((i+1)*blockSize/bins):0;
+      const style=!item?'':begin>=e.end && begin<e.held?'reject':begin<e.held && stop>e.before?'filled':
+        begin<e.hit?'cache':begin<e.before?'old':'';
+      return `<i class="${style}"></i>`;
+    }).join('');
+    return `<button class="${item?'used r'+e.i:''} ${selected===block?'chosen':''}" data-action="block" data-n="${block}">#${block}　${item?labNames[e.i]:'空'}<span class="cellstrip">${slots}</span></button>`;
+  }).join('');
+  const item=lookup.get(selected);
+  let detail='块 #'+selected+' 空闲，可以分配。';
+  if(item){
+    const {e,index}=item;
+    const offset=index*blockSize;
+    const valid=Math.min(blockSize,Math.max(0,e.end-offset));
+    const first=selected*blockSize;
+    const rejected=Math.max(0,Math.min(e.held,offset+blockSize)-Math.max(e.end,offset));
+    detail=`<b>${labNames[e.i]} · block_table[${index}] = ${selected}</b>　物理槽 [${first}, ${first+blockSize})，本轮有效 ${valid} / ${blockSize}。${rejected?rejected+' 个槽失效，地址仍在块表中。':''}${offset<e.hit?'这块由外部前缀恢复。':''}${e.finish?'本轮结束后释放。':''}`;
+  }
+  const tables=active.map(e=>`<span class="r${e.i}">${owner(e.i)} <code>${numbers(e.blocks)}</code></span>`).join('');
+  return `<section class="paper">
+    <div class="between"><h2>${raw?'本轮访问的 KV 块':'KV 块池'} <small>· 每块 ${blockSize} 个位置</small></h2>
+      <small>${raw?'只展示采集到的块':lookup.size+' / '+pool.length+' 块占用'}</small></div>
+    <div class="memory">${blocks}</div>
+    <div class="legend r0"><span><i class="old"></i>历史</span><span><i class="filled"></i>本轮写入</span>
+      ${raw?'':'<span><i class="cache"></i>外部恢复</span><span><i class="reject"></i>回退</span>'}
+      <span><i></i>未写入</span></div>
+    <div class="tensor"><div class="lineup">Block Table　${tables}</div>
+      <div aria-live="polite">${detail}</div>
+      <small>${raw?'色格按区间汇总，本轮写入优先着色。具体位置请点 MRV2。':'快照取本轮验证后、释放前。完整有效块只是候选，实际持久化还受分组、IO 和生命周期约束。'}</small>
+    </div>
+  </section>`;
+}
+
+function predictionView(frame){
+  const next=labState.model.frames[labState.index+1];
+  if(!next?.rows.length) return '';
+  const target=frame.entries.find(e=>e.rejected) || frame.entries.find(e=>e.n);
+  const first=next.rows.find(r=>r.i===target.i);
+  const answer=first?first.pos:-1;
+  const candidates=new Set([-1,answer,target.held,target.end+1,target.before,0]);
+  const options=[...candidates].slice(0,3).sort((a,b)=>b<0?-1:a<0?1:a-b);
+  const explanation=first?'下一轮从位置 '+answer+' 开始，写入物理槽 '+first.slot+'。'+
+    (target.rejected?'被拒的草稿不计入有效进度。':'位置从 0 开始计数。'):
+    '下一轮的输入中没有这条请求，可以在调度视图检查是否完成、等待或被抢占。';
+  const pick=labState.prediction;
+  return `<section class="paper">
+    <div class="between"><h2>猜下一轮</h2><small>STEP ${frame.step} → ${next.step}</small></div>
+    <p style="margin:9px 0">请求 ${labNames[target.i]} 下一轮的第一行输入，position 是多少？</p>
+    <div class="lineup">${options.map(n=>`<button data-action="predict" data-n="${n}" aria-pressed="${pick===n}">${n<0?'不参与':n}</button>`).join('')}
+      <button class="edit" data-action="verify">下一步验证 →</button>
+    </div>
+    <div aria-live="polite">${pick===null?'':'<p class="trace">'+(pick===answer?'答对了。':'再对照一下。')+explanation+'</p>'}</div>
+  </section>`;
+}
+
+function drawFrame(){
+  const s=labState;
+  const f=s.model.frames[s.index];
+  const count=f.entries.reduce((sum,e)=>sum+e.output,0);
+  const labels=[['01 · Scheduler',f.rows.length+' 个输入'],['02 · MRV2',esc(f.mode)+' · '+f.padded+' 行'],
+    ['03 · Sampler',count+' 个输出'],['04 · 回写',s.model.events.indexOf(f.update)>s.model.events.indexOf(f.schedule)+1?'交叠执行':'更新进度']];
+  const refs=[source(scheduler+'#L716','schedule'),source(runner+'#L1256','prepare_inputs'),
+    source(runner+'#L1300','sample'),source(scheduler+'#L2301','update_from_output')];
+  const activeStage=f.rows.length?s.stage:0;
+  const tabs=labels.map(([label,desc],i)=>`<button data-action="stage" data-n="${i}" aria-pressed="${activeStage===i}" ${!f.rows.length && i?'disabled':''}><small>${label}</small><b>${desc}</b></button>`).join('');
+  const content=[planView,tensorView,sampleView,updateView][activeStage](f);
+  const lesson=[1,0,s.config.spec && !f.raw?3:0,1][activeStage];
+  const warning=f.changes.length?`<div class="note warn" style="margin-bottom:12px">${f.changes.join(' ')}</div>`:'';
+  const rules=f.raw?'回放按实际存在输入的轮次推进。空调度保留在回写事件中。不同张量只展示采集到的值或形状，未采集全量权重和隐藏向量。':
+  '本页简化为单组、每块 4 个 token，按进入顺序优先处理运行中的请求。只给本轮需求分块，空间不足时先回收队尾运行请求，重算时保留输出。外部 KV 视为立即可用，不模拟传输耗时。异步最多两轮在途，遇到完成、拒绝或抢占会先收回上一轮。Graph 按教学档位补齐。投机按设定接受连续前缀，不调用模型，不预测真实延迟。';
+  document.getElementById('lab-output').innerHTML=playback(f)+`
+    <section class="paper">
+      <div class="stages">${tabs}</div>${warning}${content}
+      <div class="between scratch"><span>源码　${refs[activeStage]}</span><button class="edit" data-next="${lesson}" data-sub="${activeStage===3?1:0}">${titles[lesson]} →</button></div>
+    </section>
+    ${memoryView(f)}
+    ${predictionView(f)}
+    <details class="paper"><summary>实验假设与源码对照</summary>
+      <p>${rules}</p>
+      <p>${source(scheduler+'#L1899','进度预记')} · ${source('vllm/vllm/v1/core/sched/async_scheduler.py','异步占位')} · ${source('vllm/vllm/v1/worker/gpu/model_runner.py#L1665','槽位计算')} · ${source(scheduler+'#L2400','投机回退')}</p>
+    </details>`;
+}
+
+function recompute(){
+  labState.model=simulate(labState.config);
+  selectRound(labState.index);
+  showLab();
+}
+lab.addEventListener('click',event=>{
+  const button=event.target.closest('[data-action]');
+  if(!button) return;
+  const {action,n,name}=button.dataset;
+  const s=labState;
+  const requests=s.config.requests;
+  const index=Number(n);
+  switch(action){
+    case 'real': case 'sim':
+      if(s.mode===action) return;
+      s.mode=action;
+      if(action==='real') chooseTrace(s.trace);
+      else {s.model=simulate(s.config);selectRound(0,0)}
+      showLab();
+      return;
+    case 'reset': chooseExample(s.preset);showLab();return;
+    case 'add': requests.push([5,0]);recompute();return;
+    case 'remove': requests.splice(index,1);recompute();return;
+    case 'expand': s.expanded=!s.expanded;showLab();return;
+    case 'jump': selectRound(index);break;
+    case 'prev': selectRound(s.index-1);break;
+    case 'verify': case 'next': selectRound(s.index+1);break;
+    case 'stage': s.stage=index;break;
+    case 'predict': s.prediction=index;break;
+    case 'block': s.block=index;break;
+    case 'row': s.row=index;s.block=null;break;
+    case 'tensor': s.tensor=name;break;
+  }
+  drawFrame();
+  const selector='[data-action="'+action+'"]'+(n!==undefined?'[data-n="'+n+'"]':'')+(name?'[data-name="'+name+'"]':'');
+  const focusTarget=action==='verify'?lab.querySelector('.play .go'):lab.querySelector(selector);
+  if(action==='verify') lab.querySelector('.play').scrollIntoView();
+  focusTarget?.focus({preventScroll:true});
+});
+lab.addEventListener('change',async event=>{
+  const el=event.target;
+  const key=el.dataset.field;
+  const s=labState;
+  if(el.id==='capture-file'){
+    const file=el.files[0];
+    if(!file) return;
+    try{
+      if(file.size>5*1024*1024) throw Error('文件超过 5 MB。');
+      const text=await file.text();
+      if(!el.isConnected || el.files[0]!==file) return;
+      s.imported=parseCapture(JSON.parse(text));
+      chooseTrace('file');
+      showLab();
+    }catch(error){
+      document.getElementById('capture-error').textContent=error.constructor===Error?error.message:'无法读取该文件，请检查 capture.py 的 JSON 格式。';
+      el.value='';
+    }
+    return;
+  }
+  if(!key) return;
+  if(key==='trace'){chooseTrace(el.value);showLab();return}
+  if(key==='seek'){selectRound(Number(el.value));drawFrame();return}
+  if(key==='preset'){chooseExample(Number(el.value));showLab();return}
+
+  if(el.type==='number') return;
+  const value=el.type==='checkbox'?el.checked:Number(el.value);
+  s.config[key]=value;
+  recompute();
+});
+
+lab.addEventListener('input',event=>{
+  const el=event.target;
+  if(el.type!=='number') return;
+  const key=el.dataset.field;
+  const s=labState;
+  const error=document.getElementById('field-error');
+  if(!el.checkValidity()){
+    error.textContent='请填写 '+el.min+' 至 '+el.max+' 的整数。当前结果保留上次有效设置。';
+    return;
+  }
+  if(!lab.querySelector('input:invalid')) error.textContent='';
+  const value=el.valueAsNumber;
+  if(key.startsWith('prompt')){
+    const request=s.config.requests[Number(key.slice(6))];
+    request[0]=value;
+    const hit=lab.querySelector('[data-field="hit'+key.slice(6)+'"]');
+    hit.max=value;
+    if(hit.valueAsNumber>value){
+      hit.value=value;
+      request[1]=value;
+    }
+  }else if(key.startsWith('hit')){
+    s.config.requests[Number(key.slice(3))][1]=value;
+  }else s.config[key]=value;
+  s.model=simulate(s.config);
+  selectRound(s.index);
+  drawFrame();
+});
+chooseExample(0);
+
+
 function readLocation(){
+  if(location.hash==='#lab' || !location.hash) return;
   const [chapter,section]=location.hash.slice(1).split('-').map(Number);
   state.tab=views[chapter-1]?chapter-1:0;
   state.section=views[state.tab][section-1]?section-1:0;
@@ -516,6 +1253,10 @@ function quiz(){
     '<div><button data-next="'+next+'" data-sub="'+(last?0:state.section+1)+'">'+label+' →</button></div></section>';
 }
 function render(){
+  const openLab=location.hash==='#lab' || !location.hash;
+  document.body.classList.toggle('lab-open',openLab);
+  lab.hidden=!openLab;
+  if(openLab){showLab();return}
   progress();
   nav.innerHTML=buttons('tab',titles.map((t,i)=>[i,'<span>0'+(i+1)+'</span>'+t]),'pair');
   const sub=buttons('section',sections[state.tab].map((v,i)=>[i,v]),'switches');
@@ -554,7 +1295,7 @@ document.addEventListener('click',event=>{
   document.querySelector('[data-key="'+key+'"][data-value="'+value+'"]').focus({preventScroll:true});
 });
 matchMedia('(max-width:540px)').addEventListener('change',render);
-window.addEventListener('hashchange',()=>{readLocation();render()});
+window.addEventListener('hashchange',()=>{readLocation();render();window.scrollTo(0,0)});
 readLocation();
 render();
 </script></html>
