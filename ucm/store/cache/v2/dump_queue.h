@@ -25,8 +25,10 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstring>
 #include <future>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <thread>
 #include <utility>
@@ -227,11 +229,19 @@ private:
                 /* SDMA Direct feeds device descriptors, so the host side has to
                  * be the device-visible alias rather than the CPU address. */
                 void* hostDst = sdmaDirect_ ? pinned.HostMappedData() : pinned.Data();
-                auto s =
-                    hostAccessible
-                        ? stream.DeviceToHostGatherAsync(shard.addrs.data(), hostDst, tensorSizes_)
-                        : stream.DeviceToDeviceGatherAsync(shard.addrs.data(), pinned.DeviceData(),
-                                                           tensorSizes_);
+                const auto& sizes = shard.tensorSizes.empty() ? tensorSizes_ : shard.tensorSizes;
+                // Posix writes the whole slot, including padding from its last owner.
+                if (hostAccessible && backend_ && !shard.tensorSizes.empty()) {
+                    const auto used = std::accumulate(sizes.begin(), sizes.end(), size_t{0});
+                    if (used < shardBytes_) {
+                        std::memset(static_cast<std::byte*>(pinned.Data()) + used, 0,
+                                    shardBytes_ - used);
+                    }
+                }
+                auto s = hostAccessible
+                             ? stream.DeviceToHostGatherAsync(shard.addrs.data(), hostDst, sizes)
+                             : stream.DeviceToDeviceGatherAsync(shard.addrs.data(),
+                                                                pinned.DeviceData(), sizes);
                 if (s.Failure()) [[unlikely]] {
                     UC_ERROR("Failed({}) to copy shard for dump task({}).", s, task->id);
                     Metrics::UpdateStats(NAME_TO_METRIC_ID("cache_d2h_errors_total"), 1.0);

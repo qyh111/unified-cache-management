@@ -16,7 +16,7 @@ from vllm.distributed.kv_transfer.kv_connector.v1.base import (
 from .connector_scheduler import UCMConnectorScheduler
 from .connector_worker import UCMConnectorWorker
 from .protocol import UCMConnectorMetadata, UCMWorkerMetadata
-from .runtime import UCMRuntimeContext, _load_launch_config
+from .runtime import PIPELINE_STORE_NAME, UCMRuntimeContext, _load_launch_config
 
 if TYPE_CHECKING:
     from vllm.config import KVTransferConfig, VllmConfig
@@ -90,8 +90,19 @@ class UCMConnector(KVConnectorBase_V1, SupportsHMA):
             recompute_tokens = 2 + (
                 speculative.num_speculative_tokens if speculative is not None else 0
             )
+        if self.context.launch_config.get("ucm_connector_name") == PIPELINE_STORE_NAME:
+            from .pipeline_connector import (
+                PipelineConnectorScheduler,
+                PipelineConnectorWorker,
+            )
+
+            scheduler_cls = PipelineConnectorScheduler
+            worker_cls = PipelineConnectorWorker
+        else:
+            scheduler_cls = UCMConnectorScheduler
+            worker_cls = UCMConnectorWorker
         self.connector_scheduler = (
-            UCMConnectorScheduler(
+            scheduler_cls(
                 self.context,
                 recompute_tokens=recompute_tokens,
                 metrics=self._store_metrics,
@@ -100,7 +111,7 @@ class UCMConnector(KVConnectorBase_V1, SupportsHMA):
             else None
         )
         self.connector_worker = (
-            UCMConnectorWorker(
+            worker_cls(
                 self.context,
                 kv_cache_config,
                 num_hidden_layers=vllm_config.model_config.hf_text_config.num_hidden_layers,
@@ -223,7 +234,7 @@ class UCMConnector(KVConnectorBase_V1, SupportsHMA):
         # Bulk loads can still use layerwise dumps on non-block-first layouts.
         self._has_layer_dumps = (
             any(req.dump_plans for req in connector_metadata.requests.values())
-            and not self.connector_worker.layout.block_first_layout
+            and self.connector_worker.supports_layer_dumps
         )
         super().bind_connector_metadata(connector_metadata)
 

@@ -15,6 +15,7 @@ from vllm.distributed.kv_transfer.kv_connector.v1.base import (
     KVConnectorRole,
 )
 
+from ucm.integration.vllm.cache_config import cache_dp_index
 from ucm.logger import init_logger
 from ucm.utils import Config
 
@@ -36,6 +37,8 @@ if TYPE_CHECKING:
     from vllm.config import VllmConfig
     from vllm.v1.kv_cache_interface import KVCacheConfig
 
+    from .pipeline_store_layout import PipelineMetadata
+
 
 logger = init_logger(__name__)
 
@@ -43,6 +46,7 @@ logger = init_logger(__name__)
 # Development format revision; compatibility with old records is not maintained.
 UCM_CHUNK_ID_VERSION = 9
 UCM_CONNECTOR_V2_NAME = "UCMConnectorV2"
+PIPELINE_STORE_NAME = "UcmPipelineStore"
 _CONNECTOR_LAUNCH_KEYS = (
     "chunk_size",
     "use_prefetch",
@@ -72,9 +76,13 @@ class ParallelTopology:
     pp_partition: str = ""
 
     @classmethod
-    def from_config(cls, config: VllmConfig) -> ParallelTopology:
+    def from_config(
+        cls, config: VllmConfig, *, pipeline: bool = False
+    ) -> ParallelTopology:
         parallel_config = config.parallel_config
-        if parallel_config.nnodes_within_dp != 1:
+        if pipeline and parallel_config.pipeline_parallel_size > 16:
+            raise ValueError("Pipeline keys support at most 16 PP stages")
+        if parallel_config.nnodes_within_dp != 1 and not pipeline:
             raise ValueError(
                 "UCM v2 requires each DP replica's workers on one node; "
                 "cross-node TP/PP/PCP/DCP is not supported"
@@ -101,6 +109,7 @@ class UCMStorageHandshake(KVConnectorHandshakeMetadata):
     cache_block_size: int
     spec: UCMKVCacheSpec | None = None
     shards_by_group: tuple[tuple[int, tuple[tuple[int, int], ...]], ...] = ()
+    pipeline: PipelineMetadata | None = None
 
 
 def make_ucm_chunk_ids(
@@ -111,7 +120,13 @@ def make_ucm_chunk_ids(
     dcp_shard: int = 0,
 ) -> tuple[bytes, ...]:
     """Keep 13 digest bytes and append one byte per logical shard coordinate."""
-    suffix = bytes((group_id, head_shard, dcp_shard))
+    return append_shard_suffix(chunk_hashes, (group_id, head_shard, dcp_shard))
+
+
+def append_shard_suffix(
+    chunk_hashes: Sequence[bytes], coordinates: tuple[int, int, int]
+) -> tuple[bytes, ...]:
+    suffix = bytes(coordinates)
     prefix_size = BLOCK_ID_SIZE - len(suffix)
     return tuple(digest[:prefix_size] + suffix for digest in chunk_hashes)
 
@@ -127,9 +142,9 @@ def _parse_launch_config(raw_config: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(entry, dict):
         raise ValueError("UCM v2 'ucm_connectors[0]' must be a mapping")
     name = entry.get("ucm_connector_name")
-    if name != UCM_CONNECTOR_V2_NAME:
+    if name not in (UCM_CONNECTOR_V2_NAME, PIPELINE_STORE_NAME):
         raise ValueError(
-            f"UCM v2 requires ucm_connector_name={UCM_CONNECTOR_V2_NAME!r}, "
+            f"UCM v2 requires {UCM_CONNECTOR_V2_NAME} or {PIPELINE_STORE_NAME}, "
             f"got {name!r}"
         )
     connector_config = entry.get("ucm_connector_config")
@@ -148,6 +163,13 @@ def _parse_launch_config(raw_config: dict[str, Any]) -> dict[str, Any]:
     backends = store_config.get("storage_backends")
     if isinstance(backends, str):
         store_config["storage_backends"] = backends.split(":")
+    launch_config["ucm_connector_name"] = name
+    if name == PIPELINE_STORE_NAME:
+        if store_config.get("store_pipeline") != "Cache|Posix":
+            raise ValueError("UCM v2 UcmPipelineStore requires Cache|Posix")
+        if not backends or not all(store_config["storage_backends"]):
+            raise ValueError("UCM v2 UcmPipelineStore requires storage_backends")
+        launch_config["use_prefetch"] = False
     launch_config["store_config"] = store_config
     return launch_config
 
@@ -156,7 +178,7 @@ def _load_launch_config(vllm_config: "VllmConfig") -> dict[str, Any]:
     """Resolve kv_connector_extra_config through the shared ucm.utils.Config.
 
     The UCM_CONFIG_FILE yaml and terminal-input forms resolve like v1 connectors,
-    requiring a single UCMConnectorV2 entry under ucm_connectors.
+    requiring one supported entry under ucm_connectors.
     """
     raw_config = dict(Config(vllm_config.kv_transfer_config).get_config())
     return _parse_launch_config(raw_config)
@@ -335,6 +357,7 @@ class UCMRuntimeContext:
     num_hash_lookahead_tokens: int = 0
     drop_eagle_block: bool = False
     hash_block_size: int = 1
+    dp_index: int = 0
 
     def store_runtime(self, block_size: int, *, device_id: int = 0) -> dict[str, Any]:
         # CacheRegion derives its abstract socket name from unique_id (at most
@@ -377,7 +400,8 @@ class UCMRuntimeContext:
         chunk_size = launch_config.get("chunk_size")
         if chunk_size is not None:
             chunk_size = int(chunk_size)
-        parallel_topology = ParallelTopology.from_config(vllm_config)
+        pipeline = launch_config.get("ucm_connector_name") == PIPELINE_STORE_NAME
+        parallel_topology = ParallelTopology.from_config(vllm_config, pipeline=pipeline)
         rank = (
             _worker_parallel_ranks(parallel_topology)
             if role == KVConnectorRole.WORKER
@@ -439,7 +463,8 @@ class UCMRuntimeContext:
             device_type=device_type,
             model_dtype=model_dtype,
             requested_chunk_size=chunk_size,
-            use_layerwise=use_layerwise,
+            # V1 bulk and layerwise rows have identical file geometry.
+            use_layerwise=False if pipeline else use_layerwise,
             num_hash_lookahead_tokens=num_hash_lookahead_tokens,
         )
         logger.info(
@@ -472,4 +497,5 @@ class UCMRuntimeContext:
             num_hash_lookahead_tokens=num_hash_lookahead_tokens,
             drop_eagle_block=drop_eagle_block(vllm_config),
             hash_block_size=hash_block_size,
+            dp_index=cache_dp_index(vllm_config.parallel_config) if pipeline else 0,
         )

@@ -352,11 +352,19 @@ TEST_F(UCCache2TransManagerIntegrationTest, DumpThenLoadWithVariableLengthIo)
         UC::Detail::TaskDesc desc;
         desc.brief = "Dump";
         for (size_t j = 0; j < blockNumber; j++) {
-            auto addr1 = (void*)(((char*)data1.Buffer()) + blockSize * j + shardSize * i);
-            auto addr2 = (void*)(((char*)addr1) + tensorSize1);
-            desc.push_back(UC::Detail::Shard{
-                blockIds[j], i, {addr1, addr2}
-            });
+            auto* base = static_cast<char*>(data1.Buffer()) + blockSize * j + shardSize * i;
+            if (j % 2 == 0) {
+                desc.push_back(UC::Detail::Shard{
+                    blockIds[j], i, {base, base + tensorSize1}
+                });
+            } else {
+                // Mix configured rows with per-row splits. Load and Dump use different splits.
+                const auto split = 2 * tensorSize2;
+                desc.push_back(UC::Detail::Shard{
+                    blockIds[j], i, {base,  base + split     },
+                      {split, shardSize - split}
+                });
+            }
         }
         auto handle = transMgr.Submit({Task::Type::DUMP, desc});
         ASSERT_TRUE(handle.HasValue());
@@ -370,11 +378,19 @@ TEST_F(UCCache2TransManagerIntegrationTest, DumpThenLoadWithVariableLengthIo)
         UC::Detail::TaskDesc desc;
         desc.brief = "Load";
         for (size_t j = 0; j < blockNumber; j++) {
-            auto addr1 = (void*)(((char*)data2.Buffer()) + blockSize * j + shardSize * i);
-            auto addr2 = (void*)(((char*)addr1) + tensorSize1);
-            desc.push_back(UC::Detail::Shard{
-                blockIds[j], i, {addr1, addr2}
-            });
+            auto* base = static_cast<char*>(data2.Buffer()) + blockSize * j + shardSize * i;
+            if (j % 3 == 0) {
+                desc.push_back(UC::Detail::Shard{
+                    blockIds[j], i, {base, base + tensorSize1}
+                });
+            } else {
+                // Mix configured rows with per-row splits. Load and Dump use different splits.
+                const auto split = 3 * tensorSize2;
+                desc.push_back(UC::Detail::Shard{
+                    blockIds[j], i, {base,  base + split     },
+                      {split, shardSize - split}
+                });
+            }
         }
         auto handle = transMgr.Submit({Task::Type::LOAD, desc});
         ASSERT_TRUE(handle.HasValue());

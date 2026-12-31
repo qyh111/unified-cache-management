@@ -41,6 +41,28 @@ class Store : public StoreV1 {
     std::unique_ptr<Trans::GdrKVBufferConfig> gpuKvBufferRegistrations_;
     TransManager<> transMgr_;
     bool transEnable_{false};
+    Detail::ShardCounts shardCounts_;
+    size_t shardSize_{0};
+    bool ioAggregation_{false};
+
+    Status ValidateShards(const Detail::TaskDesc& task) const
+    {
+        for (const auto& shard : task) {
+            if (!shardCounts_.table.empty() && shard.index >= shardCounts_(shard.owner)) {
+                return Status::InvalidParam("invalid bundle shard index({})", shard.index);
+            }
+            if (shard.tensorSizes.empty()) { continue; }
+            if (ioAggregation_ || shard.tensorSizes.size() != shard.addrs.size()) {
+                return Status::InvalidParam("invalid variable-size copy layout");
+            }
+            size_t remaining = shardSize_;
+            for (const auto size : shard.tensorSizes) {
+                if (size > remaining) { return Status::InvalidParam("copy exceeds shard size"); }
+                remaining -= size;
+            }
+        }
+        return Status::OK();
+    }
 
 public:
     Status Setup(const Detail::Dictionary& inConfig) override
@@ -63,6 +85,9 @@ public:
         if (s = bufferMgr_.Setup(config); s.Failure()) { return s; }
         if (config.deviceId >= 0) {
             if (s = transMgr_.Setup(config, bufferMgr_.GetTransBuffer()); s.Failure()) { return s; }
+            shardSize_ = config.shardSize;
+            shardCounts_.table = config.shardCountTable;
+            ioAggregation_ = config.ioAggregation;
             transEnable_ = true;
         }
         return Status::OK();
@@ -95,6 +120,7 @@ public:
                 }
             }
         }
+        if (auto s = ValidateShards(task); s.Failure()) { return s; }
         return transMgr_.Submit({Task::Type::LOAD, std::move(task)});
     }
     Expected<Detail::TaskHandle> LoadOnToken(
@@ -122,6 +148,7 @@ public:
     Expected<Detail::TaskHandle> Dump(Detail::TaskDesc task) override
     {
         if (!transEnable_) { return Status::Error("transfer is not enabled"); }
+        if (auto s = ValidateShards(task); s.Failure()) { return s; }
         return transMgr_.Submit({Task::Type::DUMP, std::move(task)});
     }
     Expected<bool> Check(Detail::TaskHandle taskId) override { return transMgr_.Check(taskId); }

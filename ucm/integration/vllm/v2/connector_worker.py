@@ -186,6 +186,15 @@ class UCMConnectorWorker:
             if self._device is not None:
                 self._device.destroy_event_handles()
 
+    def _init_store_worker(self, device_id: int) -> None:
+        self._cache_block_size = self.layout.cache_block_size
+        if self._parallel_rank == ParallelRank():
+            self.layout.log_store_layout(self._cache_block_size)
+        self._store_worker = StoreWorkerClient(
+            self.context.launch_config,
+            self.context.store_runtime(self._cache_block_size, device_id=device_id),
+        )
+
     def register_kv_caches(self, kv_caches: dict[str, "torch.Tensor"]) -> None:
         self._bytes_per_key = {}
         self.layout = UCMKVCacheLayout(
@@ -209,14 +218,8 @@ class UCMConnectorWorker:
         if self._store_worker is None:
             from ucm.integration.vllm.device import get_current_device_id
 
-            self._cache_block_size = self.layout.cache_block_size
-            if self._parallel_rank == ParallelRank():
-                self.layout.log_store_layout(self._cache_block_size)
             device_id = get_current_device_id() if self._device is not None else 0
-            self._store_worker = StoreWorkerClient(
-                self.context.launch_config,
-                self.context.store_runtime(self._cache_block_size, device_id=device_id),
-            )
+            self._init_store_worker(device_id)
             store_cfg = self.context.launch_config.get(
                 "store_config", self.context.launch_config
             )
@@ -315,6 +318,11 @@ class UCMConnectorWorker:
             )
             self._report_job_result(job.job_id, False)
 
+    def _transfer_groups(
+        self, batches: tuple[TransferBatch, ...], layer_id: int | None
+    ) -> tuple[tuple[Any, ...], ...]:
+        return _group_transfer_batches(batches)
+
     def _submit_load(
         self,
         request_metadata: RequestMetadata,
@@ -331,7 +339,7 @@ class UCMConnectorWorker:
             raise RuntimeError("Load plan is missing its prepared Load job")
         # MRV2 may still be zeroing blocks or copying Mamba state on the
         # compute stream. Load must wait before writing those device ranges.
-        batch_groups = _group_transfer_batches(transfer_batches)
+        batch_groups = self._transfer_groups(transfer_batches, layer_id)
         use_sub_job = layer_id is not None or len(batch_groups) > 1
         for group_batches in batch_groups:
             event_handle = self._acquire_transfer_event()
@@ -498,6 +506,9 @@ class UCMConnectorWorker:
             # An attention hook also waits for indexer caches of the same layer.
             self._wait_layer_load(layer_id)
 
+    def _after_drain_loads(self, connector_metadata: UCMConnectorMetadata) -> None:
+        pass
+
     def finish_forward(self, connector_metadata: UCMConnectorMetadata) -> None:
         """Complete remaining synchronous loads before post_forward and drafting."""
         if getattr(self, "_sync_loads_finished", False):
@@ -506,6 +517,7 @@ class UCMConnectorWorker:
         if self._load_bytes:
             self._metrics.record("load_bytes_total", self._load_bytes)
             self._load_bytes = 0
+        self._after_drain_loads(connector_metadata)
         failed_loads = self._step_failed_loads()
         for request_metadata in connector_metadata.requests.values():
             load_succeeded = request_metadata.request_id not in failed_loads
@@ -513,6 +525,16 @@ class UCMConnectorWorker:
                 if plan.prepared_job is not None:
                     self._report_job_result(plan.prepared_job.job_id, load_succeeded)
         self._sync_loads_finished = True
+
+    @property
+    def supports_layer_dumps(self) -> bool:
+        return not getattr(self.layout, "block_first_layout", False)
+
+    def _should_defer_layer_dump(self, request_metadata: RequestMetadata) -> bool:
+        return False
+
+    def _submit_deferred_dumps(self, connector_metadata: UCMConnectorMetadata) -> None:
+        pass
 
     def _dump_layer(
         self, connector_metadata: UCMConnectorMetadata, layer_id: int
@@ -523,6 +545,8 @@ class UCMConnectorWorker:
             return
         with self._shared_transfer_event():
             for request_metadata in connector_metadata.requests.values():
+                if self._should_defer_layer_dump(request_metadata):
+                    continue
                 self._submit_request_dumps(request_metadata, layer_id)
         self._dump_submitted_layer_ids.add(layer_id)
 
@@ -543,7 +567,7 @@ class UCMConnectorWorker:
             )
             if not transfer_batches:
                 continue
-            batch_groups = _group_transfer_batches(transfer_batches)
+            batch_groups = self._transfer_groups(transfer_batches, layer_id)
             use_sub_job = layer_id is not None or len(batch_groups) > 1
             try:
                 for group_batches in batch_groups:
@@ -575,7 +599,7 @@ class UCMConnectorWorker:
     def _submit_dump(
         self,
         dump_job: PreparedJob,
-        transfer_batches: tuple[TransferBatch, ...],
+        transfer_batches: tuple[Any, ...],
         *,
         is_layerwise: bool,
     ) -> None:
@@ -609,7 +633,7 @@ class UCMConnectorWorker:
         # Write path is independent of use_layerwise (which only governs loads):
         # skip layerwise dumps for block-first layouts; otherwise submit hooked
         # layers immediately and catch up unhooked layers in wait_for_save.
-        if getattr(self.layout, "block_first_layout", False):
+        if not self.supports_layer_dumps:
             return
         layer_id = self._resolve_callback_layer_id(layer_name)
         if layer_id is not None:
@@ -621,6 +645,7 @@ class UCMConnectorWorker:
             if self._dump_submitted_layer_ids:
                 for layer_id in self.layout.layer_ids:
                     self._dump_layer(connector_metadata, layer_id)
+                self._submit_deferred_dumps(connector_metadata)
             else:
                 for request_metadata in connector_metadata.requests.values():
                     self._submit_request_dumps(request_metadata)
@@ -775,6 +800,7 @@ class UCMConnectorWorker:
                     device_ptrs=device_ptrs,
                     byte_sizes=byte_sizes,
                     payload_bytes=payload_bytes,
+                    group_id=group_id,
                     store_offsets=store_offsets,
                 )
             )

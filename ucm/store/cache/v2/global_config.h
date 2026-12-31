@@ -55,6 +55,7 @@ struct Config {
     std::vector<size_t> tensorSizes{};
     size_t shardSize{0};
     size_t blockSize{0};
+    std::vector<size_t> shardCountTable{};
     size_t bufferCapacity{160ULL << 30};
     size_t loadExclusiveBufferNumber{1024};
     size_t waitingQueueDepth{8192};
@@ -110,6 +111,7 @@ struct Config {
             dict.GetNumbers("tensor_size_list", config.tensorSizes);
         }
         dict.GetNumber("block_size", config.blockSize);
+        dict.GetNumbers("shard_count_table", config.shardCountTable);
         size_t bufferCapacityGb = 0;
         dict.GetNumber("cache_buffer_capacity_gb", bufferCapacityGb);
         if (bufferCapacityGb != 0) { config.bufferCapacity = bufferCapacityGb << 30; }
@@ -160,6 +162,11 @@ struct Config {
         }
         if (blockSize % shardSize != 0) {
             return Status::InvalidParam("invalid block size({})", blockSize);
+        }
+        if (shardCountTable.size() > 256 ||
+            std::any_of(shardCountTable.begin(), shardCountTable.end(),
+                        [&](size_t count) { return count > blockSize / shardSize; })) {
+            return Status::InvalidParam("invalid shard_count_table");
         }
         const auto bufferNumber = bufferCapacity / shardSize;
         const size_t minBufferNumber = std::max(size_t(1024), loadExclusiveBufferNumber * 2);

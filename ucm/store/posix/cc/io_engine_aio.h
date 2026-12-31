@@ -52,7 +52,6 @@ class IoEngineAio : public Detail::TaskWrapper<TransTask, Detail::TaskHandle> {
         bool aborted{false};
     };
     size_t shardSize_;
-    size_t nShardPerBlock_;
     BlockCommitTracker tracker_;
     LoadHandleCache loadHandles_;
     std::mutex regMutex_;
@@ -70,9 +69,8 @@ public:
     {
         timeoutMs_ = config.timeoutMs;
         shardSize_ = config.shardSize;
-        nShardPerBlock_ = config.blockSize / config.shardSize;
         backends_ = backends;
-        tracker_.Setup(nShardPerBlock_);
+        tracker_.Setup(config.blockSize / config.shardSize, config.shardCountTable);
         auto s = loadHandles_.Setup(config.loadHandleCacheSize, config.ioDirect);
         if (s.Failure()) { return s; }
         // A stuck open is already past its task deadline. Sweep before the new worker starts,
@@ -149,7 +147,7 @@ private:
             const auto ok = result.error == 0 && !shortIo && !failureSet_.Contains(tid);
             if (ok && tracker_.MarkDone(id, shardIndex, ino)) {
                 CommitBlock(*task, id, true, ino);
-            } else if (!ok && shardIndex + 1 == nShardPerBlock_) {
+            } else if (!ok && shardIndex + 1 == tracker_.ShardCount(id)) {
                 CommitBlock(*task, id, false);
             }
         }
@@ -161,7 +159,7 @@ private:
     {
         const auto tid = task->id;
         const auto shardIndex = shard.index;
-        const auto last = shardIndex + 1 == nShardPerBlock_;
+        const auto last = shardIndex + 1 == tracker_.ShardCount(shard.owner);
         const auto ino = dump ? InoOf(result.fd) : 0;
         const auto& id = shard.owner;
         auto handleFailure = [this, task, tid, w, last, id](int32_t fd, Status status) {

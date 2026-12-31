@@ -22,6 +22,8 @@
  * SOFTWARE.
  * */
 #include <list>
+#include <optional>
+#include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include <stdexcept>
@@ -71,10 +73,13 @@ class PipelineStore {
         Buffer2DArrayView(const pybind11::buffer& buffer)
         {
             const auto info = buffer.request(false);
+            if (info.ndim != 2 || info.itemsize != sizeof(T) ||
+                !PyBuffer_IsContiguous(info.view(), 'C')) {
+                throw py::value_error("addrs must be a contiguous matrix of device pointers");
+            }
             data = static_cast<const T*>(info.ptr);
-            const auto scale = sizeof(T) / info.itemsize;
-            rows = static_cast<size_t>(info.shape[0]) / scale;
-            cols = static_cast<size_t>(info.shape[1]) / scale;
+            rows = static_cast<size_t>(info.shape[0]);
+            cols = static_cast<size_t>(info.shape[1]);
         }
         const T* operator[](size_t r) const noexcept { return data + r * cols; }
     };
@@ -141,9 +146,11 @@ class PipelineStore {
         ThrowIfFailed(result.Validate());
         return result;
     }
+    using Sizes = py::array_t<uint64_t, py::array::c_style | py::array::forcecast>;
     static Detail::TaskDesc MakeTaskDesc(const pybind11::buffer& ids,
                                          const pybind11::buffer& indexes,
-                                         const pybind11::buffer& addrs)
+                                         const pybind11::buffer& addrs,
+                                         const std::optional<Sizes>& tensorSizes)
     {
         BufferArrayView<Detail::BlockId> idArr{ids};
         BufferArrayView<size_t> idxArr{indexes};
@@ -152,6 +159,15 @@ class PipelineStore {
             ThrowIfFailed(
                 Status::InvalidParam("invalid dim: {},{},{}", idArr.num, idxArr.num, addrArr.rows));
         }
+        if (tensorSizes) {
+            const auto& sizes = *tensorSizes;
+            if ((sizes.ndim() != 1 && sizes.ndim() != 2) ||
+                static_cast<size_t>(sizes.shape(sizes.ndim() - 1)) != addrArr.cols ||
+                (sizes.ndim() == 2 && static_cast<size_t>(sizes.shape(0)) != addrArr.rows) ||
+                addrArr.cols == 0) {
+                throw py::value_error("tensor_sizes must match addrs columns or shape");
+            }
+        }
         Detail::TaskDesc desc;
         desc.reserve(idArr.num);
         for (size_t i = 0; i < idArr.num; i++) {
@@ -159,6 +175,11 @@ class PipelineStore {
             shard.owner = *idArr[i];
             shard.index = *idxArr[i];
             shard.addrs.assign(addrArr[i], addrArr[i] + addrArr.cols);
+            if (tensorSizes) {
+                const auto& sizes = *tensorSizes;
+                const auto* row = sizes.data() + (sizes.ndim() == 1 ? 0 : i * addrArr.cols);
+                shard.tensorSizes.assign(row, row + addrArr.cols);
+            }
             desc.push_back(std::move(shard));
         }
         return desc;
@@ -264,10 +285,10 @@ public:
         StoreBack()->Prefetch(idArr.data, idArr.num);
     }
     Detail::TaskHandle Load(const pybind11::buffer& ids, const pybind11::buffer& indexes,
-                            const pybind11::buffer& addrs, uintptr_t prerequisite_handle = 0,
-                            bool distribute_backend_load = false)
+                            const pybind11::buffer& addrs, uintptr_t prerequisite_handle,
+                            bool distribute_backend_load, const std::optional<Sizes>& tensorSizes)
     {
-        auto desc = MakeTaskDesc(ids, indexes, addrs);
+        auto desc = MakeTaskDesc(ids, indexes, addrs, tensorSizes);
         desc.brief = "Load";
         desc.prerequisiteHandle = prerequisite_handle;
         desc.distributeBackendLoad = distribute_backend_load;
@@ -276,12 +297,13 @@ public:
         ThrowError(res.Error());
     }
     Detail::TaskHandle Dump(const pybind11::buffer& ids, const pybind11::buffer& indexes,
-                            const pybind11::buffer& addrs, uintptr_t prerequisite_handle = 0)
+                            const pybind11::buffer& addrs, uintptr_t prerequisite_handle,
+                            const std::optional<Sizes>& tensorSizes)
     {
-        auto desc = MakeTaskDesc(ids, indexes, addrs);
+        auto desc = MakeTaskDesc(ids, indexes, addrs, tensorSizes);
         desc.brief = "Dump";
         desc.prerequisiteHandle = prerequisite_handle;
-        auto res = StoreBack()->Dump(desc);
+        auto res = StoreBack()->Dump(std::move(desc));
         if (res) { return res.Value(); }
         if (res.Error() == Status::StoreUnhealthy()) { return UNHEALTHY_DUMP_TASK; }
         ThrowError(res.Error());
@@ -329,9 +351,10 @@ PYBIND11_MODULE(ucmpipelinestore, m)
     s.def("Prefetch", &PipelineStore::Prefetch, py::arg("ids").noconvert());
     s.def("Load", &PipelineStore::Load, py::arg("ids").noconvert(), py::arg("indexes").noconvert(),
           py::arg("addrs").noconvert(), py::arg("prerequisite_handle") = 0,
-          py::arg("distribute_backend_load") = false);
+          py::arg("distribute_backend_load") = false, py::arg("tensor_sizes") = py::none());
     s.def("Dump", &PipelineStore::Dump, py::arg("ids").noconvert(), py::arg("indexes").noconvert(),
-          py::arg("addrs").noconvert(), py::arg("prerequisite_handle") = 0);
+          py::arg("addrs").noconvert(), py::arg("prerequisite_handle") = 0,
+          py::arg("tensor_sizes") = py::none());
     s.def("Check", &PipelineStore::Check);
     s.def("Wait", &PipelineStore::Wait);
     s.def("GetUnhealthyLayers", &PipelineStore::GetUnhealthyLayers);

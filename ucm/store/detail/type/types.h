@@ -25,6 +25,7 @@
 #define UNIFIEDCACHE_STORE_DETAIL_TYPE_TYPES_H
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -49,9 +50,23 @@ struct BlockIdHasher {
  * @brief Describes one shard (slice) of a block.
  */
 struct Shard {
-    BlockId owner;            /* Parent block identifier */
-    std::size_t index;        /* Shard index inside the block */
-    std::vector<void*> addrs; /* Device-side buffer addresses */
+    BlockId owner;                     /* Parent block identifier */
+    std::size_t index;                 /* Shard index inside the block */
+    std::vector<void*> addrs;          /* Device-side buffer addresses */
+    std::vector<size_t> tensorSizes{}; /* Empty uses the configured copy layout. */
+};
+
+/* Pipeline keys can select a per-bundle number of shards with their final byte. */
+struct ShardCounts {
+    size_t defaultCount{0};
+    std::vector<size_t> table{};
+
+    size_t operator()(const BlockId& id) const
+    {
+        if (table.empty()) { return defaultCount; }
+        const auto label = static_cast<uint8_t>(id.back());
+        return label < table.size() ? table[label] : 0;
+    }
 };
 
 /**

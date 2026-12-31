@@ -91,7 +91,7 @@ class LoadQ {
     bool ioAggregation_{false};
     bool useGdr_{false};
     size_t localRankSize_{1};
-    size_t nShardPerBlock_{0};
+    Detail::ShardCounts shardCounts_;
     size_t shardSize_{0};
     size_t timeoutMs_{0};
     std::vector<size_t> tensorSizes_{};
@@ -119,7 +119,7 @@ public:
         ioAggregation_ = config.ioAggregation;
         useGdr_ = config.useGdr;
         localRankSize_ = config.localRankSize;
-        nShardPerBlock_ = config.blockSize / config.shardSize;
+        shardCounts_ = {config.blockSize / config.shardSize, config.shardCountTable};
         shardSize_ = config.shardSize;
         timeoutMs_ = config.timeoutMs;
         tensorSizes_ = config.tensorSizes;
@@ -279,7 +279,7 @@ private:
         const auto startTp = NowTime::Now();
         for (const auto i : indexes) {
             auto& shard = task->desc[i];
-            if (shard.index + 1 != nShardPerBlock_) {
+            if (shard.index + 1 < shardCounts_(shard.owner)) {
                 if (task->desc.distributeBackendLoad) {
                     buffer_->Prealloc(shard.owner, shard.index + 1, true, i % localRankSize_);
                 } else {
@@ -505,11 +505,12 @@ private:
          * device-visible alias rather than the CPU address. */
         void* hostSrc =
             sdmaDirect_ ? task.bufferHandle->HostMappedData() : task.bufferHandle->Data();
-        auto s =
-            task.bufferHandle->HostAccessible()
-                ? stream.HostToDeviceScatterAsync(hostSrc, task.shard->addrs.data(), tensorSizes_)
-                : stream.DeviceToDeviceScatterAsync(task.bufferHandle->DeviceData(),
-                                                    task.shard->addrs.data(), tensorSizes_);
+        const auto& sizes =
+            task.shard->tensorSizes.empty() ? tensorSizes_ : task.shard->tensorSizes;
+        auto s = task.bufferHandle->HostAccessible()
+                     ? stream.HostToDeviceScatterAsync(hostSrc, task.shard->addrs.data(), sizes)
+                     : stream.DeviceToDeviceScatterAsync(task.bufferHandle->DeviceData(),
+                                                         task.shard->addrs.data(), sizes);
         const auto h2dSubmitMs = (NowTime::Now() - startTp) * 1e3;
         Metrics::UpdateStats(NAME_TO_METRIC_ID("cache_h2d_submit_ms"), h2dSubmitMs);
         task.task->totalH2dSubmitMs += h2dSubmitMs;

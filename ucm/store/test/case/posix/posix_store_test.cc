@@ -278,7 +278,9 @@ TEST_F(UCPosixStoreTest, OutOfOrderShardsCommitTogetherAndSupportCachedLoads)
         SCOPED_TRACE(engine);
         const auto path = (std::filesystem::path{Path()} / engine).string();
         std::filesystem::create_directories(path);
-        auto config = MakeAioConfig(path, 2000, 1, 3);
+        // The file selected by the key has three shards even though the largest has four.
+        auto config = MakeAioConfig(path, 2000, 1, 4);
+        config.Set("shard_count_table", std::vector<ssize_t>{4, 3});
         config.Set("posix_io_engine", engine);
         config.Set("io_direct", engine == "aio");
         PosixStore store;
@@ -291,7 +293,8 @@ TEST_F(UCPosixStoreTest, OutOfOrderShardsCommitTogetherAndSupportCachedLoads)
         ASSERT_NE(source1.get(), nullptr);
         ASSERT_NE(source2.get(), nullptr);
         void* sources[] = {source0.get(), source1.get(), source2.get()};
-        const auto block = UC::Test::Detail::TypesHelper::MakeBlockIdRandomly();
+        auto block = UC::Test::Detail::TypesHelper::MakeBlockIdRandomly();
+        block.back() = std::byte{1};
 
         for (size_t index : {size_t{2}, size_t{0}, size_t{1}}) {
             UC::Detail::TaskDesc desc;

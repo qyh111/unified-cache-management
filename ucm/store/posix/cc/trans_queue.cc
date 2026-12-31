@@ -38,10 +38,9 @@ Status TransQueue::Setup(const Config& config, TaskIdSet* failureSet, const Spac
     backends_ = backends;
     ioSize_ = config.tensorSize;
     shardSize_ = config.shardSize;
-    nShardPerBlock_ = config.blockSize / config.shardSize;
     ioDirect_ = config.ioDirect;
     timeoutMs_ = config.timeoutMs;
-    tracker_.Setup(nShardPerBlock_);
+    tracker_.Setup(config.blockSize / config.shardSize, config.shardCountTable);
     auto cacheStatus = loadHandles_.Setup(config.loadHandleCacheSize, config.ioDirect);
     if (cacheStatus.Failure()) [[unlikely]] { return cacheStatus; }
     auto success =
@@ -163,7 +162,7 @@ void TransQueue::DumpWorker(IoUnit& ios)
                 layout_->CommitFile(backend, ios.shard.owner, true);
             }
         }
-    } else if (ios.shard.index + 1 == nShardPerBlock_) {
+    } else if (ios.shard.index + 1 == tracker_.ShardCount(ios.shard.owner)) {
         layout_->CommitFile(backend, ios.shard.owner, false);
     }
     if (s.Failure()) [[unlikely]] {

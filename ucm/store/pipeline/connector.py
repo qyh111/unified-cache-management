@@ -165,6 +165,7 @@ class UcmPipelineStore(UcmKVStoreBaseV1):
         prerequisite_handle: int = 0,
         *,
         distribute_backend_load: bool = False,
+        tensor_sizes: np.ndarray | None = None,
     ) -> Task:
         ids = np.frombuffer(b"".join(block_ids), dtype=np.uint8)
         indexes = array.array("Q", shard_index)
@@ -173,7 +174,12 @@ class UcmPipelineStore(UcmKVStoreBaseV1):
         else:
             addrs = np.array(dst_addr, dtype=np.uint64)
         task_id = self.store_.Load(
-            ids, indexes, addrs, prerequisite_handle, distribute_backend_load
+            ids,
+            indexes,
+            addrs,
+            prerequisite_handle,
+            distribute_backend_load,
+            tensor_sizes,
         )
         return UcmPipelineStoreTransTask(task_id)
 
@@ -183,6 +189,8 @@ class UcmPipelineStore(UcmKVStoreBaseV1):
         shard_index: List[int],
         src_addr: List[List[int]] | np.ndarray,
         prerequisite_handle: int = 0,
+        *,
+        tensor_sizes: np.ndarray | None = None,
     ) -> Task:
         ids = np.frombuffer(b"".join(block_ids), dtype=np.uint8)
         indexes = array.array("Q", shard_index)
@@ -190,7 +198,9 @@ class UcmPipelineStore(UcmKVStoreBaseV1):
             addrs = src_addr
         else:
             addrs = np.array(src_addr, dtype=np.uint64)
-        task_id = self.store_.Dump(ids, indexes, addrs, prerequisite_handle)
+        task_id = self.store_.Dump(
+            ids, indexes, addrs, prerequisite_handle, tensor_sizes
+        )
         return UcmPipelineStoreTransTask(task_id)
 
     def wait(self, task: Task) -> None:

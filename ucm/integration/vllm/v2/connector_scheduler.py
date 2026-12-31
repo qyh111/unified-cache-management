@@ -21,7 +21,7 @@ from .protocol import RequestMetadata, UCMConnectorMetadata, UCMDispatchPlan
 from .runtime import (
     ParallelRank,
     UCMStorageHandshake,
-    make_ucm_chunk_ids,
+    append_shard_suffix,
 )
 from .store_client import (
     JOB_ID_STRIDE,
@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from vllm.v1.outputs import KVConnectorOutput
     from vllm.v1.request import Request
 
+    from .kv_cache_spec import UCMKVCacheSpec
     from .runtime import UCMRuntimeContext
     from .store_metrics import StoreMetrics
 
@@ -132,6 +133,7 @@ class RequestState:
 
 
 class UCMConnectorScheduler:
+    _supports_offload: bool = True
     _gpu_block_pool: BlockPool | None = None
     _metrics: StoreMetrics | None = None
 
@@ -201,6 +203,35 @@ class UCMConnectorScheduler:
             for block_id, count in pin_counts.items()
         )
 
+    def _validate_worker_handshake(
+        self, first: UCMStorageHandshake, worker: UCMStorageHandshake
+    ) -> None:
+        if (
+            worker.shards_by_group != first.shards_by_group
+            or worker.cache_block_size != first.cache_block_size
+        ):
+            raise ValueError("Workers disagree on shard keys or cache block size")
+
+    def _init_store_scheduler(
+        self,
+        first: UCMStorageHandshake,
+        spec: UCMKVCacheSpec,
+        shards_by_policy: dict[RestorePolicy, tuple[tuple[int, int, int], ...]],
+    ):
+        chunk_hasher = self._chunk_hasher
+        if spec.chunk_size != self.spec.chunk_size:
+            chunk_hasher = RequestHasher(
+                self.context.fingerprint
+            ).make_request_block_hasher(
+                spec.chunk_size,
+                num_hash_lookahead_tokens=self.context.num_hash_lookahead_tokens,
+            )
+        store_scheduler = StoreSchedulerClient(
+            self.context.launch_config,
+            self.context.store_runtime(first.cache_block_size),
+        )
+        return store_scheduler, shards_by_policy, chunk_hasher
+
     def set_xfer_handshake_metadata(
         self, metadata: Mapping[int | tuple[int, ...], UCMStorageHandshake]
     ) -> None:
@@ -210,11 +241,7 @@ class UCMConnectorScheduler:
         first = next(iter(metadata.values()))
         block_size = first.cache_block_size
         for worker in metadata.values():
-            if (
-                worker.shards_by_group != first.shards_by_group
-                or worker.cache_block_size != block_size
-            ):
-                raise ValueError("Workers disagree on shard keys or cache block size")
+            self._validate_worker_handshake(first, worker)
 
         spec = first.spec if first.spec is not None else self.spec
         shards_by_group = dict(first.shards_by_group)
@@ -236,19 +263,9 @@ class UCMConnectorScheduler:
                     shards.append(shard)
             shards_by_policy[policy] = tuple(shards)
 
-        chunk_hasher = self._chunk_hasher
-        if spec.chunk_size != self.spec.chunk_size:
-            chunk_hasher = RequestHasher(
-                self.context.fingerprint
-            ).make_request_block_hasher(
-                spec.chunk_size,
-                num_hash_lookahead_tokens=self.context.num_hash_lookahead_tokens,
-            )
-        store_scheduler = StoreSchedulerClient(
-            self.context.launch_config,
-            self.context.store_runtime(block_size),
+        store_scheduler, shards_by_policy, chunk_hasher = self._init_store_scheduler(
+            first, spec, shards_by_policy
         )
-
         self.spec = spec
         self.groups_by_policy = groups_by_policy
         self._chunk_hasher = chunk_hasher
@@ -392,8 +409,8 @@ class UCMConnectorScheduler:
     ) -> tuple[bytes, ...]:
         """Transpose shard-major key columns so each chunk occupies adjacent slots."""
         columns = [
-            make_ucm_chunk_ids(hashes, group_id=group, head_shard=head, dcp_shard=dcp)
-            for group, head, dcp in self.shards_by_policy[policy]
+            append_shard_suffix(hashes, coordinates)
+            for coordinates in self.shards_by_policy[policy]
         ]
         return tuple(key for row in zip(*columns) for key in row)
 
@@ -711,7 +728,7 @@ class UCMConnectorScheduler:
                     self._store_scheduler.finish_dump(prepared_job.ucm_keys, success)
                 finally:
                     self._unpin_dump_blocks(pinned_block_ids)
-                if success:
+                if success and self._supports_offload:
                     self._has_unscheduled_offload = True
             elif operation is JobOperation.PREFETCH:
                 self._store_scheduler.finish_prefetch(prepared_job.ucm_keys, success)
@@ -809,6 +826,9 @@ class UCMConnectorScheduler:
             offloads=offloads,
         )
 
+    def _should_skip_mixed_dump(self) -> bool:
+        return False
+
     def _build_request_plan(
         self,
         request_id: str,
@@ -860,6 +880,8 @@ class UCMConnectorScheduler:
                 load_plans=load_plans,
                 prepare_load_failed=True,
             )
+        if load_plans and self._should_skip_mixed_dump():
+            return RequestMetadata(request_id, load_plans=load_plans)
         dump_plans = self.build_dispatch_plans(
             request_state, block_tables, dump_start_token, dump_end_token, is_load=False
         ) + self._state_dump_plans(request_state, state_offloads)

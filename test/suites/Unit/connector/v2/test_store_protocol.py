@@ -2531,7 +2531,7 @@ def test_glm53_flash_mtp3_shard_layout(dcp):
         assert layout.shards_by_group[g] == tuple((i, 0) for i in range(8))
 
 
-def _shard_worker(monkeypatch, topology, rank, spec, groups):
+def _shard_worker(monkeypatch, topology, rank, spec, groups, *, worker_cls=None):
     """Use the real planner, layout, and packing with synthetic device addresses."""
     import numpy as np
 
@@ -2541,7 +2541,8 @@ def _shard_worker(monkeypatch, topology, rank, spec, groups):
 
     monkeypatch.setattr(connector_worker, "create_device", lambda: None)
     context = NS(spec=spec, parallel_topology=topology, rank=rank, use_layerwise=False)
-    worker = connector_worker.UCMConnectorWorker(context, None, num_hidden_layers=1)
+    cls = worker_cls or connector_worker.UCMConnectorWorker
+    worker = cls(context, None, num_hidden_layers=1)
     layout = worker.layout = object.__new__(UCMKVCacheLayout)
     layout.spec = spec
     layout.group_layouts = {
@@ -2829,3 +2830,209 @@ def test_bulk_state_groups_share_targets_but_not_io_ids(monkeypatch, fail_second
     assert worker.build_connector_worker_meta().job_results == {
         JobResult(i, ParallelRank(), True) for i in (1, 3)
     }
+
+
+def test_pipeline_combines_state_groups_and_repeats_snapshot_rows(
+    monkeypatch, tmp_path
+):
+    import numpy as np
+
+    from ucm.integration.vllm.v2 import pipeline_store_client as pipeline
+    from ucm.integration.vllm.v2.dispatch_planner import build_dispatch_plans
+    from ucm.integration.vllm.v2.group_layout import GroupLayoutMetadata
+    from ucm.integration.vllm.v2.kv_cache_spec import (
+        KVCacheSpecKind,
+        UCMKVCacheGroupSpec,
+        UCMKVCacheSpec,
+        groups_by_restore_policy,
+    )
+    from ucm.integration.vllm.v2.pipeline_connector import PipelineConnectorWorker
+    from ucm.integration.vllm.v2.pipeline_store_layout import PipelineStoreLayout
+    from ucm.integration.vllm.v2.protocol import RequestMetadata, UCMConnectorMetadata
+    from ucm.integration.vllm.v2.runtime import (
+        ParallelRank,
+        ParallelTopology,
+        _parse_launch_config,
+    )
+    from ucm.integration.vllm.v2.store_client import PreparedJob
+
+    groups = tuple(
+        UCMKVCacheGroupSpec(
+            i, 16, frozenset({KVCacheSpecKind.MAMBA}), dcp_sharded=False
+        )
+        for i in range(2)
+    )
+    spec = UCMKVCacheSpec(groups, 16, "cpu")
+    topology, rank = ParallelTopology(), ParallelRank()
+    worker = _shard_worker(
+        monkeypatch,
+        topology,
+        rank,
+        spec,
+        {
+            0: GroupLayoutMetadata((64, 32), (1, 1), False, 1),
+            1: GroupLayoutMetadata((128,), (1,), False, 1),
+        },
+        worker_cls=PipelineConnectorWorker,
+    )
+    worker.layout.block_first_layout = False
+    assert worker.supports_layer_dumps is False
+    worker._cache_block_size = 4096
+    for gid, group in worker.layout.group_layouts.items():
+        group.layer_specs = [NS(layer_name=f"layer.0.{gid}")]
+        group.segment_layer_ids = np.zeros(2 - gid, dtype=np.uint64)
+    layout = worker._pipeline_layout = PipelineStoreLayout(
+        worker.layout, topology, rank, 0
+    )
+    assert layout.metadata.shard_count_table == (1,)
+    assert layout.metadata.bundles[0].group_ids == (0, 1)
+    assert worker.get_handshake_metadata().pipeline == layout.metadata
+    config = _parse_launch_config(
+        {
+            "ucm_connectors": [
+                {
+                    "ucm_connector_name": "UcmPipelineStore",
+                    "ucm_connector_config": {
+                        "store_pipeline": "Cache|Posix",
+                        "storage_backends": str(tmp_path),
+                    },
+                }
+            ]
+        }
+    )
+    assert config["use_prefetch"] is False
+    worker.context.launch_config = config
+    worker.context.dp_index = 0
+    worker.context.engine_id = "test"
+    native = Mock()
+    monkeypatch.setattr(pipeline, "_open_store", lambda _: native)
+    worker._store_worker = pipeline.PipelineStoreWorkerClient(
+        worker.context, layout.metadata, 0, None
+    )
+    (plan,) = build_dispatch_plans(
+        spec,
+        groups_by_restore_policy(spec),
+        (b"a" * 16,),
+        ([1, 2], [3, 4]),
+        0,
+        16,
+        is_load=True,
+        scheduled_tokens=1,
+        shards_by_group=worker.layout.shards_by_group,
+    )
+    plan = replace(plan, prepared_job=PreparedJob(1, plan.all_ucm_keys))
+    meta = UCMConnectorMetadata(requests={"r": RequestMetadata("r", (plan,))})
+    worker.begin_step(meta)
+    worker.start_load_kv(meta, None)
+    worker.finish_forward(meta)
+    args, kwargs = native.load_data.call_args
+    assert args[0] == (b"a" * 13 + bytes(3),) * 2
+    assert args[1].tolist() == [0, 0]
+    assert args[2].tolist() == [[2, 2, 4], [1, 1, 3]]
+    assert kwargs["tensor_sizes"].tolist() == [[64, 32, 128]] * 2
+    assert not worker._store_worker._tasks
+
+
+def test_pipeline_pp_routes_keep_original_positions(monkeypatch, tmp_path):
+    from ucm.integration.vllm.v2 import pipeline_store_client as pipeline
+    from ucm.integration.vllm.v2.connector_scheduler import RequestState
+    from ucm.integration.vllm.v2.kv_cache_spec import (
+        KVCacheSpecKind,
+        RestorePolicy,
+        UCMKVCacheGroupSpec,
+        UCMKVCacheSpec,
+    )
+    from ucm.integration.vllm.v2.pipeline_connector import PipelineConnectorScheduler
+    from ucm.integration.vllm.v2.pipeline_store_layout import (
+        PipelineStoreLayout,
+        _GroupGeometry,
+        _RankReport,
+    )
+    from ucm.integration.vllm.v2.runtime import (
+        ParallelRank,
+        ParallelTopology,
+        UCMStorageHandshake,
+    )
+
+    group = UCMKVCacheGroupSpec(0, 16, frozenset({KVCacheSpecKind.FULL_ATTENTION}))
+    spec = UCMKVCacheSpec((group,), 16, "cpu")
+    topology = ParallelTopology(pp_size=2)
+    context = NS(
+        spec=spec,
+        parallel_topology=topology,
+        fingerprint="pp",
+        num_hash_lookahead_tokens=0,
+        dp_index=0,
+        engine_id="pipeline",
+        launch_config={
+            "store_config": {
+                "store_pipeline": "Cache|Posix",
+                "storage_backends": [str(tmp_path)],
+            }
+        },
+    )
+    writers = {0: (0, 0, 0, 1)}
+    reports = [
+        _RankReport(
+            ParallelRank(),
+            pipeline.socket.gethostname(),
+            0,
+            writers,
+            "a",
+            {0: _GroupGeometry(("a", "b"), (0, 1), (128, 256))},
+        ),
+        _RankReport(
+            ParallelRank(pp_rank=1),
+            "remote",
+            0,
+            writers,
+            "b",
+            {0: _GroupGeometry(("c",), (2,), (4097,))},
+        ),
+    ]
+    metadata = PipelineStoreLayout._build_metadata(context, topology, reports)
+    assert metadata.shard_count_table == (2,) + (0,) * 15 + (1,)
+    assert metadata.shard_size == 8192
+    assert metadata.block_size == 16384
+    local, remote = Mock(), Mock()
+    local.lookup.return_value = [True, False]
+    remote.lookup.return_value = [False, True]
+    local.lookup_on_prefix.return_value = 0
+    remote.lookup_on_prefix.return_value = -1
+    stores = {"Cache|Posix": local, "Posix": remote}
+    monkeypatch.setattr(
+        pipeline, "_open_store", lambda cfg: stores[cfg["store_pipeline"]]
+    )
+    scheduler = PipelineConnectorScheduler(context)
+    handshake = UCMStorageHandshake(
+        ParallelRank(), metadata.block_size, spec, ((0, ((0, 0),)),), metadata
+    )
+    scheduler.set_xfer_handshake_metadata(
+        {0: handshake, 1: replace(handshake, rank=reports[1].rank)}
+    )
+    client = scheduler._store_scheduler
+    hashes = (b"a" * 16, b"b" * 16)
+    keys = scheduler._lookup_keys(hashes, RestorePolicy.FA)
+    assert keys == tuple(
+        digest[:13] + bytes((0, 0, stage << 4))
+        for digest in hashes
+        for stage in range(2)
+    )
+    assert client.lookup(keys) == (bytes([1, 0, 0, 1]), False)
+    assert client.lookup_on_prefix(keys) == (0, False)
+    assert local.lookup.call_args.args[0] == list(keys[::2])
+    assert remote.lookup.call_args.args[0] == list(keys[1::2])
+
+    # PP skips this mixed save before pinning any of its blocks.
+    state = RequestState(
+        NS(num_computed_tokens=16),
+        num_tokens=32,
+        chunk_hashes=hashes,
+        needs_load=True,
+        external_hit_tokens=16,
+    )
+    scheduler._request_states["r"] = state
+    request = scheduler._build_request_plan("r", state, ([1, 2],), 16)
+    assert len(request.load_plans) == 1
+    assert not request.dump_plans
+    assert state.pending_job_count == 1

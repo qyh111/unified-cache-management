@@ -61,26 +61,26 @@ public:
     BlockCommitTracker(const BlockCommitTracker&) = delete;
     BlockCommitTracker& operator=(const BlockCommitTracker&) = delete;
 
-    void Setup(size_t nShardPerBlock)
+    void Setup(size_t defaultCount, const std::vector<size_t>& table = {})
     {
-        nShardPerBlock_ = nShardPerBlock;
-        nWords_ = (nShardPerBlock + 63) / 64;
-        fullMask_.assign(nWords_, 0);
-        for (size_t i = 0; i < nWords_; ++i) {
-            const auto bits = std::min<size_t>(64, nShardPerBlock - i * 64);
-            fullMask_[i] = bits == 64 ? ~uint64_t{0} : (uint64_t{1} << bits) - 1;
-        }
+        counts_ = {defaultCount, table};
     }
+
+    size_t ShardCount(const Detail::BlockId& id) const { return counts_(id); }
 
     bool MarkDone(const Detail::BlockId& id, size_t index, uint64_t ino)
     {
-        if (index >= nShardPerBlock_) [[unlikely]] { return false; }
+        const size_t count = ShardCount(id);
+        if (index >= count) [[unlikely]] { return false; }
         auto& bucket = BucketOf(id);
         std::lock_guard<std::mutex> lock{bucket.mtx};
-        auto it = bucket.map.find(Key{id, ino});
-        if (it == bucket.map.end()) { it = bucket.map.emplace(Key{id, ino}, Entry{nWords_}).first; }
-        it->second.bits[index / 64] |= uint64_t{1} << (index % 64);
-        if (!Complete(it->second)) { return false; }
+        auto it = bucket.map.try_emplace(Key{id, ino}, count).first;
+        auto& entry = it->second;
+        auto& word = entry.bits[index / 64];
+        const auto mask = uint64_t{1} << (index % 64);
+        if (word & mask) { return false; }
+        word |= mask;
+        if (--entry.remaining != 0) { return false; }
         bucket.map.erase(it);
         return true;
     }
@@ -105,20 +105,13 @@ private:
     };
     struct Entry {
         std::vector<uint64_t> bits;
-        explicit Entry(size_t words) : bits(words, 0) {}
+        size_t remaining;
+        explicit Entry(size_t count) : bits((count + 63) / 64, 0), remaining(count) {}
     };
     struct alignas(64) Bucket {
         std::mutex mtx;
         std::unordered_map<Key, Entry, KeyHasher> map;
     };
-
-    bool Complete(const Entry& entry) const
-    {
-        for (size_t i = 0; i < nWords_; ++i) {
-            if (entry.bits[i] != fullMask_[i]) { return false; }
-        }
-        return true;
-    }
 
     Bucket& BucketOf(const Detail::BlockId& id)
     {
@@ -126,9 +119,7 @@ private:
         return buckets_[hasher(id) & (kShards - 1)];
     }
 
-    size_t nShardPerBlock_{0};
-    size_t nWords_{0};
-    std::vector<uint64_t> fullMask_{};
+    Detail::ShardCounts counts_;
     std::array<Bucket, kShards> buckets_{};
 };
 

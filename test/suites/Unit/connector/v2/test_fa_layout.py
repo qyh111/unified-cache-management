@@ -170,3 +170,47 @@ def test_full_chunk_transfer_ranges(fa_cache, layer_id):
     np.testing.assert_array_equal(offsets, expected[:, :, 0])
     np.testing.assert_array_equal(ptrs, expected[:, :, 1])
     np.testing.assert_array_equal(sizes, expected[:, :, 2])
+
+
+def test_pipeline_bulk_rows_match_registered_layers(fa_cache):
+    from ucm.integration.vllm.v2 import (
+        ParallelRank,
+        ParallelTopology,
+        UCMKVCacheLayout,
+        parse_kv_cache_config,
+    )
+    from ucm.integration.vllm.v2.pipeline_store_layout import PipelineStoreLayout
+    from ucm.integration.vllm.v2.store_client import TransferBatch
+
+    config, views = fa_cache
+    spec = parse_kv_cache_config(
+        config,
+        scheduler_block_size=BLOCK_TOKENS,
+        chunk_size=CHUNK_TOKENS,
+        hf_text_config=None,
+        device_type="cpu",
+    )
+    layout = UCMKVCacheLayout(
+        spec, views, kv_cache_config=config, num_hidden_layers=len(LAYER_NAMES)
+    )
+    topology, rank = ParallelTopology(), ParallelRank()
+    layout.build_store_layouts(topology, rank)
+    pipeline = PipelineStoreLayout(layout, topology, rank, 0)
+    store = layout.store_layouts[0]
+    block_ids = _allocate_external_prefix(config, 2 * CHUNK_TOKENS)
+    starts = np.array([0, CHUNK_TOKENS], dtype=np.uint64)
+    keys = (b"a" * 13 + bytes(3), b"b" * 13 + bytes(3))
+    offsets, ptrs, sizes = store.resolve_transfer_ranges(block_ids, starts)
+    bulk = pipeline.pack((TransferBatch(keys, ptrs, sizes, offsets),), None, max_rows=2)
+    layers = (None,) if layout.block_first_layout else layout.layer_ids
+    assert pipeline.metadata.shard_count_table == (len(layers),)
+    assert len(bulk) == len(layers)
+    for index, layer in enumerate(layers):
+        _, expected_ptrs, expected_sizes = store.resolve_transfer_ranges(
+            block_ids, starts, segment_mask=store.group_layout.segment_mask(layer)
+        )
+        assert bulk[index].ucm_keys == keys
+        assert bulk[index].shard_indices.tolist() == [index, index]
+        np.testing.assert_array_equal(bulk[index].device_ptrs, expected_ptrs)
+        np.testing.assert_array_equal(bulk[index].byte_sizes, expected_sizes)
+        assert pipeline.metadata.shard_size >= expected_sizes[0].sum()

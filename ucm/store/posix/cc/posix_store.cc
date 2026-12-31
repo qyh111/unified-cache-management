@@ -164,6 +164,7 @@ private:
         inConfig.GetNumber("tensor_size", config.tensorSize);
         inConfig.GetNumber("shard_size", config.shardSize);
         inConfig.GetNumber("block_size", config.blockSize);
+        inConfig.GetNumbers("shard_count_table", config.shardCountTable);
         inConfig.Get("posix_io_engine", config.ioEngine);
         inConfig.Get("io_direct", config.ioDirect);
         inConfig.GetNumber("posix_aio_queue_depth", config.aioQueueDepth);
@@ -291,6 +292,12 @@ private:
             config.blockSize % config.shardSize != 0) {
             return Status::InvalidParam("invalid size({},{},{})", config.tensorSize,
                                         config.shardSize, config.blockSize);
+        }
+        if (config.shardCountTable.size() > 256 ||
+            std::any_of(
+                config.shardCountTable.begin(), config.shardCountTable.end(),
+                [&](size_t count) { return count > config.blockSize / config.shardSize; })) {
+            return Status::InvalidParam("invalid shard_count_table");
         }
         if (config.ioEngine == "aio") {
             if (config.openConcurrency == 0 || config.commitConcurrency == 0) {

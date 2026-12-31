@@ -37,6 +37,7 @@ struct Config {
     size_t tensorSize{0};
     size_t shardSize{0};
     size_t blockSize{0};
+    std::vector<size_t> shardCountTable{};
     std::string ioEngine{"psync"};  // "aio", "psync"
     bool ioDirect{true};
     size_t aioQueueDepth{1024};

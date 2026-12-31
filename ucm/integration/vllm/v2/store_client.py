@@ -36,7 +36,9 @@ def log_store_failure(
     level: int = logging.ERROR,
 ) -> None:
     """Log Store runtime errors concisely; keep tracebacks for unexpected bugs."""
-    if isinstance(exc, StoreIOError) or isinstance(exc, client._proxy.UcmError):
+    if isinstance(exc, StoreIOError) or (
+        hasattr(client, "_proxy") and isinstance(exc, client._proxy.UcmError)
+    ):
         logger.log(level, f"{message}: %s", *args, exc, stacklevel=2)
     else:
         logger.error(message, *args, exc_info=True, stacklevel=2)
@@ -59,6 +61,7 @@ class TransferBatch:
     byte_sizes: np.ndarray
     store_offsets: np.ndarray
     payload_bytes: int = 0
+    group_id: int = 0
 
 
 @dataclass
